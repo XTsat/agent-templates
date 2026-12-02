@@ -11,15 +11,15 @@
 
 ## 1. 项目概览
 
-AstrBot 插件是基于 `astrbot.api.star` 的 Python 插件：`Star` 子类为核心，用装饰器注册指令组、事件监听器与过滤器。新建项目优先单文件，逻辑复杂再分层。核心文件清单与目录树见 [`docs/structure.md`](docs/structure.md)。
+AstrBot 插件是 `Star` 子类 + 装饰器（指令组、事件监听、过滤器）；新建项目优先单文件，复杂再分层。文件清单与目录树见 [`docs/structure.md`](docs/structure.md)。
 
 ## 2. 目录结构与架构
 
-目录树、单文件 / 分层多文件两种风格的取舍、各层职责、新增常量与配置项的落点：见 [`docs/structure.md`](docs/structure.md)。硬约束：依赖方向严格单向（`main.py → core → utils / domain`），`domain` 不依赖任何人。
+两种架构风格的取舍、各层职责、新增常量与配置项的落点见 [`docs/structure.md`](docs/structure.md)。硬约束：依赖方向单向（`main.py → core → utils / domain`），`domain` 不依赖任何人。
 
 ## 3. 技术栈与依赖
 
-Python 3.10+。依赖只进 `requirements.txt`，复杂依赖惰性 import。**禁止**引入与原功能无关的依赖；**禁止**把日志库写进 `requirements.txt`。完整清单见 [`docs/code.md`](docs/code.md)。
+Python 3.10+。依赖只进 `requirements.txt`、复杂依赖惰性 import；禁止无关依赖，禁止把日志库写进 `requirements.txt`。细则见 [`docs/code.md`](docs/code.md)。
 
 ## 4. 核心代码规范
 
@@ -37,7 +37,10 @@ Python 3.10+。依赖只进 `requirements.txt`，复杂依赖惰性 import。**�
 
 - `metadata.yaml` 的字段、`category` 市场分类、改动后的同步动作：见 [`docs/metadata.md`](docs/metadata.md)。
 - `_conf_schema.json` 的字段格式、分组与折叠、默认值：见 [`docs/config.md`](docs/config.md)。
+- **schema 是扁平字典**：顶层 key 即配置项 key，禁止 `fields`/`schemaVersion` 之类自造外壳——套错外壳 = 一个配置项都不生成，也不报错。
+- **用户数据只能落插件数据目录** `astrbot/data/plugin_data/<插件名>/`（`StarTools.get_data_dir()`）；**禁止写进插件自身目录**——更新/重装会覆盖插件目录，数据直接丢。
 - 新增或修改配置项必须**三处同步**：`_conf_schema.json` + 代码读取 + README 配置表。
+- 依赖新版才有的字段或能力（如 `views` 的 ChatUI target）时，必须在 `metadata.yaml` 的 `astrbot_version` 写下限——旧版对未知字段**静默忽略**，填了不生效且不报错。
 
 ## 6. 指令注册与命令清单
 

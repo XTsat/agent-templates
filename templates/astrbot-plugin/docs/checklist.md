@@ -12,6 +12,7 @@
 - [ ] 日志：来源只有 `astrbot.api` 的 logger（无 `import logging` / `logging.getLogger` / 第三方日志库），带 `[{PLUGIN_NAME}]` 前缀，异常分类记录，无空 catch
 - [ ] README：涉及用户可见变更时已同步，且面向用户书写
 - [ ] 配置：新增配置项已按扁平 `{key: {...}}` 写进 `_conf_schema.json` 并同步代码读写
+- [ ] 持久化：用户数据写在插件数据目录（`StarTools.get_data_dir()`），没有写进插件自身目录（更新/重装会覆盖）
 - [ ] 本地测试：`python -c "import main"` 无语法错误（或 ruff 格式通过）；有测试则测试通过
 
 ## 提交前（只在 commit 前查一次，不提交就不用过）
