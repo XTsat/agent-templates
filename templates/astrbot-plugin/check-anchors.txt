@@ -20,8 +20,7 @@ docs|blocker|README 细则|docs/readme.md
 docs|blocker|提交细则|docs/commit.md
 docs|blocker|配置细则|docs/config.md
 docs|warn|CHANGELOG 格式|docs/changelog-format.md
-docs|warn|README 结构|docs/readme-structure.md
-docs|warn|注释/PR 细则|docs/notes.md
+docs|warn|PR 描述细则|docs/notes.md
 docs|warn|views 细则|docs/views.md
 docs|warn|metadata 细则|docs/metadata.md
 docs|blocker|目录/架构细则|docs/structure.md

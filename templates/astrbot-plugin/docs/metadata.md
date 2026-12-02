@@ -1,7 +1,7 @@
 # metadata.yaml 字段细则
 
 > 本文件是 [`../AGENTS.md`](../AGENTS.md) 的细则页：`metadata.yaml` 各字段口径、`category` 分类取值，以及改完元数据要同步什么。
-> 不在自动注入范围内，需要时用 `read` 打开。本文件上限 10 KB。
+> 不在自动注入范围内，需要时用 `read` 打开。
 
 ---
 

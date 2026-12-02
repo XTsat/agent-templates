@@ -1,14 +1,14 @@
 # 最终检查清单
 
 > 本文件是 [`../AGENTS.md`](../AGENTS.md) 的细则页：三档检查清单——每次改动完成时、提交前、按需（改动涉及该区域时）。
-> 不在自动注入范围内，需要时用 `read` 打开。本文件上限 10 KB。
+> 不在自动注入范围内，需要时用 `read` 打开。
 
 ---
 
 ## 每次改动完成时（写完代码就查）
 
 - [ ] 架构：所选风格（单文件 / 分层多文件）与既有代码一致，新文件放对目录（见 [`structure.md`](structure.md)）
-- [ ] 注释：只写 non-obvious reason，无残留中间状态、无被注释掉的旧代码（见 [`notes.md`](notes.md)）
+- [ ] 注释：只写 non-obvious reason，无残留中间状态、无被注释掉的旧代码（见 [`code.md`](code.md)）
 - [ ] 日志：来源只有 `astrbot.api` 的 logger（无 `import logging` / `logging.getLogger` / 第三方日志库），带 `[{PLUGIN_NAME}]` 前缀，异常分类记录，无空 catch
 - [ ] README：涉及用户可见变更时已同步，且面向用户书写
 - [ ] 配置：新增配置项已按扁平 `{key: {...}}` 写进 `_conf_schema.json` 并同步代码读写
