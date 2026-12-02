@@ -11,7 +11,20 @@
 
 **目录与启用**
 - `views/<view_name>/index.html` 是唯一入口，没有 `index.html` 的目录会被忽略；`view_name` 用简单目录名（`panel`、`settings`），不要 `.`、`..`、点开头或含 `/`、`\`。
-- **不需要在 metadata 里声明**：AstrBot 自动扫描 `views/`（旧 `pages/` 目录仅作兼容别名，新项目一律用 `views/`）。新增/删除视图目录后要**重载插件**；只改静态资源刷新视图即可。
+- **默认不需要在 metadata 里声明**：把 `views/<view_name>/` 放好就会被自动发现为**独立插件页面**（默认宿主 `target: plugin_page`，走 Web API 那条线）——这是绝大多数视图的用法。旧 `pages/` 目录仅作兼容别名，新项目一律用 `views/`。新增/删除视图目录后要**重载插件**；只改静态资源刷新视图即可。
+- **只在用到默认之外的能力时才写 `views` 声明**：漏写的后果是**静默不生效**（不报错），所以知道自己越出了默认范围就一定要声明——
+  - 要把视图挂到 ChatUI 消息卡片或右侧工作台：`target: chat_message` / `chat_workbench` / `chat_workbench_with_launcher`（不声明就只会是独立页面，永远进不了聊天消息）；
+  - 要允许视图提交交互动作：`actions: [...]` 动作白名单（**独立页面不要声明**，声明了加载直接报错）；
+  - 要显式指定默认文案或契约版本：`title`、`description`、`version`（不写时标题由 i18n 的 `views.<name>.title` 兜底）。
+
+  声明的最小形态（`name` 匹配 `^[a-zA-Z0-9_-]+$` 且插件内唯一，入口固定 `views/<name>/index.html`，不声明 `entry`）：
+
+  ```yaml
+  views:
+    - name: context_usage
+      target: chat_workbench_with_launcher
+      title: 上下文用量
+  ```
 - 前端**零构建**：原生 ES module + 自己的 CSS，不引入打包器、npm 依赖与第三方 UI 框架。
 - **`views/` 与 `pages/` 同时存在时只认 `views/`**：把旧页面从 `pages/` 迁到 `views/` 时整目录搬过去，别两处各留一份（另一份会静默不显示）。
 
@@ -44,6 +57,6 @@
 - 视图标题/描述写 `.astrbot-plugin/i18n/<locale>.json` 的 `views.<view_name>.title` / `.description`，页面内文案用 `bridge.t("views.<view_name>.<key>", fallback)`；改 locale 文件后要重载插件。旧的 `pages.<view_name>.*` 只是兼容键——迁移期可以两个键都写（老 WebUI 不丢标题），稳定后只留 `views.*`。
 - 插入 DOM 的外部文本必须先转义（页面内自备 `escapeHtml()`），不要把后端字符串直接塞进 `innerHTML`。
 
-**自检**：视图没出现 → 检查 `views/<view>/index.html` 是否存在、插件是否启用、详情页是否刷新；bridge 未定义 → 脚本是否外部 module 且在 SDK 之后；接口 404 → 注册路由是否带插件名前缀、endpoint 是否多写了 `/` 或 query；上传为空 → 字段名必须是 `file`；SSE 401 → 是否绕过了 `bridge.subscribeSSE`。
+**自检**：视图没出现 → 检查 `views/<view>/index.html` 是否存在、插件是否启用、详情页是否刷新；只在聊天消息/工作台里看不到 → 是不是漏了 metadata 的 `views` 声明（`target` 没声明就只会是独立页面）；bridge 未定义 → 脚本是否外部 module 且在 SDK 之后；接口 404 → 注册路由是否带插件名前缀、endpoint 是否多写了 `/` 或 query；上传为空 → 字段名必须是 `file`；SSE 401 → 是否绕过了 `bridge.subscribeSSE`。
 
 ---
