@@ -5,6 +5,10 @@ version: {{ version }}                     # 唯一版本源：日常改动不�
 author: {{ author }}
 repo: https://github.com/XTsat/{{ plugin_name }}
 # astrbot_version: ">=4.16,<5"             # 可选：只在能明确最低支持版本时才填（PEP 440 范围，安装/加载时会校验拦截）；拿不准就保持注释，别写估算值
+# views:                                   # 可选：钉住 WebUI 里的页面显示名（侧边栏/悬停卡片/详情页标题只认这里的 title，不写就回落成 views/<name>/ 的目录名）。name 必须等于页面目录名；AstrBot 4.30.0 起才读取，更早版本静默回落、功能不受影响
+#   - name: example
+#     title: 示例视图
+#     description: 演示插件视图如何通过 bridge 调用后端
 support_platforms:                         # 可选：WebUI 插件页展示支持的平台适配器
   - aiocqhttp
 tags:                                      # 可选：搜索关键词——全量口径，且一个标签只放一个概念（复合词拆开：「消息转发」→「消息」「转发」），不因 README 头部只显示重点而删减

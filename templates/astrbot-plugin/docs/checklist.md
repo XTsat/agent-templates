@@ -25,7 +25,7 @@
 
 ## 按需检查（只在改动涉及该区域时）
 
-- [ ] 改了 `views/` → 通信只走 bridge、脚本外部 `type="module"`、bridge 有兜底报错、未用 `localStorage`/`target="_blank"`、上传限了大小、视图标题已进 i18n（细则见 [`views.md`](views.md)）
+- [ ] 改了 `views/` → 通信只走 bridge、脚本外部 `type="module"`、bridge 有兜底报错、未用 `localStorage`/`target="_blank"`、上传限了大小、显示名已钉住（metadata `views.title` 或 i18n，别回落成目录名）（细则见 [`views.md`](views.md)）
 - [ ] 改了 `metadata.yaml` → `category` 是推荐分类 ID、`tags` 全量且一标签一概念、`repo` 合规；用了新版能力已写 `astrbot_version` 下限；README 头部只列重点（细则见 [`metadata.md`](metadata.md)）
 - [ ] 发版 → 只改 `metadata.yaml` 的 `version`（与 CHANGELOG 版本段、tag 一致），并同步 `@register`、README 徽章、i18n
 - [ ] 新建项目 → 未自行创建 `LICENSE`、README 无许可证章节
