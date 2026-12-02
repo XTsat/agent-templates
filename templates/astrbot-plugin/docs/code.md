@@ -7,7 +7,7 @@
 
 ## 技术栈与依赖
 
-- **Python 3.10+**（AstrBot 4.x 最低要求）
+- **Python 3.12+**（AstrBot ≥ v4.14.7 的运行要求；更早的 4.x 曾是 3.10，现版本已不支持）
 - **AstrBot API**：`astrbot.api.star`（Context, Star, register, StarTools）、`astrbot.api.event`（filter, AstrMessageEvent）、`astrbot.api`（logger, AstrBotConfig）
 - **依赖管理**：`requirements.txt` 中声明，复杂依赖优先 **惰性 import**（在方法内 import，避免启动时强制加载）
 - **禁止引入**：不引入与原功能无关的依赖；非必要不新增 `requirements.txt` 声明
@@ -35,7 +35,7 @@
 
 ## 类型与语法
 
-- Python 3.10+ 现代联合类型写法（`dict \| None`、`list[dict]`、`tuple[str, str]`）
+- Python 3.12+ 现代联合类型写法（`dict \| None`、`list[dict]`、`tuple[str, str]`）
 - 函数签名**必须完整类型注解**（参数 + 返回类型）；用 `yield` 返回结果的命令/事件处理方法标注为 `AsyncGenerator[MessageEventResult, None]`
 - 禁止 `Any` 作为类型注解（除非调用方签名强制要求）
 - 禁止 `# type: ignore`（无理由的类型作弊）
