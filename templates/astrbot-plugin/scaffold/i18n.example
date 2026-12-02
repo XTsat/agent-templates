@@ -12,9 +12,9 @@
     "desc": "详细描述"
   },
   "config": {
-    "timeout": {
-      "description": "超时时间（秒）",
-      "hint": "超过该时长未响应即判定失败并重试"
+    "help_text": {
+      "description": "帮助文案",
+      "hint": "回复 /{{ command_prefix }} help 时发送的内容"
     }
   },
   "views": {
@@ -35,9 +35,9 @@
     "desc": "Detailed description"
   },
   "config": {
-    "timeout": {
-      "description": "Timeout (seconds)",
-      "hint": "Treat the request as failed and retry when it exceeds this duration"
+    "help_text": {
+      "description": "Help text",
+      "hint": "What /{{ command_prefix }} help replies with"
     }
   },
   "views": {

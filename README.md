@@ -1,6 +1,6 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.2.2-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.2.4-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
 [![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.2.2-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
 [![generic](https://img.shields.io/badge/generic-v0.2.2-blue?style=flat-square)](templates/generic/AGENTS.md)
 

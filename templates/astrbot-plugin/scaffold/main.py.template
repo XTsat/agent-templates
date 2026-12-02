@@ -16,7 +16,7 @@ from astrbot.api import AstrBotConfig, logger
 # from astrbot.api.web import error_response, file_response, json_response, stream_response, request
 
 PLUGIN_NAME = "{{ plugin_name }}"
-DEFAULT_TIMEOUT = 30
+DEFAULT_HELP_TEXT = "{{ plugin_name }} 帮助信息"
 
 
 # 版本源为 metadata.yaml 的 version 字段；下面 @register 的版本号只是注册信息，不属于版本源
@@ -38,7 +38,8 @@ class {{ class_name }}(Star):
         self, event: AstrMessageEvent
     ) -> AsyncGenerator[MessageEventResult, None]:
         """显示帮助信息"""
-        yield event.plain_result("{{ plugin_name }} 帮助信息")
+        # 配置项与 _conf_schema.json 的 help_text 一一对应：新增配置要三处同步（schema + 代码读取 + README 配置表）
+        yield event.plain_result(str(self.config.get("help_text") or DEFAULT_HELP_TEXT))
 
     # ---- 事件监听 ----
 
