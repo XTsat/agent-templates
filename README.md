@@ -1,6 +1,6 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.2.5-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.3.0-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
 [![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.2.2-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
 [![generic](https://img.shields.io/badge/generic-v0.2.2-blue?style=flat-square)](templates/generic/AGENTS.md)
 
@@ -29,7 +29,7 @@
 
 | 你的新项目是… | 使用模板 | 说明 |
 |---|---|---|
-| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 覆盖 Star 插件、命令组、配置 schema、metadata（`category` 市场分类与字段口径）、WebUI 视图（`views/` + bridge）、日志（只用 `astrbot.api.logger`）、CHANGELOG/README（面向用户）维护（含 CHANGELOG 老版本逐段折叠、破坏性变更常驻展开）、提交信息内容标准、多会话并行修改协议 |
+| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（12 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠）、metadata（`category` 市场分类）、WebUI 视图（`views/` + bridge + 配色）、日志（只用 `astrbot.api.logger`）、CHANGELOG/README（面向用户，含折叠与破坏性变更）、提交信息内容标准、三档检查清单、多会话并行修改协议 |
 | Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 覆盖 i18n 双语、shadcn/ui、changelog/README（面向用户）、双语维护、提交信息内容标准、多会话并行修改协议 |
 | 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板：技术栈占位由 agent 进入项目后回填，覆盖目录结构、代码规范、CHANGELOG/README（面向用户）、Conventional Commits 提交信息内容标准、多会话并行修改协议 |
 

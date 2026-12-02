@@ -24,3 +24,6 @@ docs|warn|README 结构|docs/readme-structure.md
 docs|warn|注释/PR 细则|docs/notes.md
 docs|warn|views 细则|docs/views.md
 docs|warn|metadata 细则|docs/metadata.md
+docs|blocker|目录/架构细则|docs/structure.md
+docs|blocker|代码细则|docs/code.md
+docs|blocker|检查清单|docs/checklist.md
