@@ -19,3 +19,6 @@ docs|blocker|CHANGELOG 细则|docs/changelog.md
 docs|blocker|README 细则|docs/readme.md
 docs|blocker|提交细则|docs/commit.md
 docs|warn|注释/PR 细则|docs/notes.md
+docs|blocker|目录/架构细则|docs/structure.md
+docs|blocker|代码细则|docs/code.md
+docs|blocker|检查清单|docs/checklist.md
