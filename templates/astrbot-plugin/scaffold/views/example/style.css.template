@@ -1,20 +1,29 @@
-/* 主题变量：AstrBot 会把当前主题同步到 <html data-theme="light|dark">，这里只接住即可。
-   不要 import 外部 UI 框架，也不要写死颜色。 */
+/* 配色决策顺序：先按功能定，再谈「跟随宿主」。
+   1. 视图有明确视觉语义（状态色、数据系列色、图片预览底色、品牌色）→ 自己定，写成下面的 --view-* 变量，
+      并在 [data-theme="dark"] 里给出暗色取值（只写亮色那套 = 暗色下糊成一片）。
+   2. 没有固定颜色或风格（表单、列表、日志面板这类容器型页面）→ 直接用宿主注入的 --astrbot-color-*，
+      用户换主题配色、切深浅色时自动跟着变，不用自己调。
+   3. 不论哪种，结构色（背景/正文/次要文字/边框）一律跟宿主，只把功能色写死，否则暗色主题下容易发白或撞色。
+   兜底值只是脱离 AstrBot 直接开文件时的占位，运行时会由宿主 token 覆盖。 */
 
 :root {
-  --bg: #ffffff;
-  --fg: #1a1a1a;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #3b82f6;
+  /* 结构色：宿主注入，无需维护亮暗两套 */
+  --bg: var(--astrbot-color-background, #ffffff);
+  --fg: var(--astrbot-color-text, #1a1a1a);
+  --muted: var(--astrbot-color-text-secondary, #6b7280);
+  --border: var(--astrbot-color-border, #e5e7eb);
+  --accent: var(--astrbot-color-primary, #3b82f6);
+  --on-accent: var(--astrbot-color-on-primary, #ffffff);
+
+  /* 功能色：只有视图确实需要固定含义时才定义（示例给的是「成功/警告」），不需要就整块删掉 */
+  --view-ok: #16a34a;
+  --view-warn: #d97706;
 }
 
 [data-theme="dark"] {
-  --bg: #1a1a1a;
-  --fg: #e6e6e6;
-  --muted: #9ca3af;
-  --border: #374151;
-  --accent: #60a5fa;
+  /* 只覆盖上面自己定义的功能色；宿主 token 已自动跟随，不要在这里重复写 --bg/--fg */
+  --view-ok: #4ade80;
+  --view-warn: #fbbf24;
 }
 
 html,
@@ -51,7 +60,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 13px;
   cursor: pointer;
 }
