@@ -23,3 +23,4 @@ docs|warn|CHANGELOG 格式|docs/changelog-format.md
 docs|warn|README 结构|docs/readme-structure.md
 docs|warn|注释/PR 细则|docs/notes.md
 docs|warn|views 细则|docs/views.md
+docs|warn|metadata 细则|docs/metadata.md
