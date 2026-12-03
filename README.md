@@ -1,6 +1,6 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.3.3-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.3.4-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
 [![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.3.1-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
 [![generic](https://img.shields.io/badge/generic-v0.3.1-blue?style=flat-square)](templates/generic/AGENTS.md)
 
@@ -29,7 +29,7 @@
 
 | 你的新项目是… | 使用模板 | 说明 |
 |---|---|---|
-| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（11 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名）、WebUI 视图（`views/` + bridge + 配色）、日志（只用 `astrbot.api.logger`）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准、三档检查清单、多会话并行协议 |
+| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（11 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名）、WebUI 视图（`views/` + bridge + 配色）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准、三档检查清单、多会话并行协议 |
 | Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `docs/`（7 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、changelog/README（面向用户）、提交信息内容标准、三档检查清单、多会话并行修改协议 |
 | 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `docs/` 7 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/错误/并发/数据）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准、三档检查清单、多会话并行修改协议 |
 
@@ -81,13 +81,13 @@ agent-templates/
 │   ├── git.md                   #   提交信息每个字段该写什么
 │   └── workflow.md              #   把模板用到新项目、往派生项目复制
 ├── tools/
-│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 docs）
+│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 docs）+ 代码轴（存量日志）
 │   └── sync-check.sh            # 单个派生项目一条命令拿差异（= --project）
 ├── LICENSE
 ├── templates/
 │   ├── astrbot-plugin/          # AstrBot 插件（Python）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
-│   │   ├── check-anchors.txt    #   内容核验锚点清单（各模板同；不占正文预算）
+│   │   ├── check-anchors.txt    #   内容/代码核验锚点清单（text|docs|code；不占正文预算）
 │   │   └── scaffold/            #   项目骨架文件
 │   │       ├── main.py.template
 │   │       ├── metadata.yaml.template

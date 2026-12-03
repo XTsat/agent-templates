@@ -5,22 +5,23 @@
 #   tools/check-derived.sh                 # 扫描默认根目录
 #   tools/check-derived.sh ~/workspace     # 扫描指定根目录（可多个）
 #   tools/check-derived.sh --format=markdown
-#   tools/check-derived.sh --format=detail # 逐项目分行列出缺失锚点与缺失 docs
+#   tools/check-derived.sh --format=detail # 逐项目列出缺失锚点、缺失 docs、代码违规
 #   tools/check-derived.sh --project ~/x   # 只检查一个派生项目（等价 tools/sync-check.sh ~/x）
 #   tools/check-derived.sh --stale=minor   # 只报告落后到 minor/major 档的（推荐用于推送前）
 #   tools/check-derived.sh --quiet         # 只输出非最新的
-#   tools/check-derived.sh --no-content    # 跳过正文内容核验，只看版本（旧行为）
+#   tools/check-derived.sh --no-content    # 跳过正文内容核验，只看版本与代码
+#   tools/check-derived.sh --no-code       # 跳过代码轴扫描（不进派生项目读 .py）
 #
 # 判定原则：模板发版频繁（实测 19 天 11 个版本），派生项目"落后几个 patch"
 # 是常态而非故障。因此按落后档位分级，只有跨 minor/major 才值得关注。
 #
-# 两个互不相关的判定轴：
+# 三个互不相关的判定轴：
 #   ① 版本轴：头部「模板版本」行  vs  上游当前版本  → 落后档位（patch 常态，不告警）
 #   ② 内容轴：锚点清单（templates/<模板>/check-anchors.txt）→ 关键节是否真的存在
-# 版本号是派生项目自报的，正文被重写后版本号照样可以写对，所以两轴必须分开看：
-# 版本最新 ≠ 内容齐全。内容轴缺失不受传播期（GRACE_DAYS）豁免。
-#
-# 退出码：0 无问题 / 1 跨 minor/major（传播期外）/ 2 关键锚点缺失（任何时期）
+#   ③ 代码轴：模板在锚点清单里声明的 code 类规则 → 派生项目存量 .py 是否照做
+# 必须分开看：版本号是派生项目自报的（正文被重写后照样写得对）；内容在而代码不照做，
+# 是「知道规矩但没执行」——存量历史债正属于这一类，不享受任何豁免。
+# 退出码：0 无问题 / 1 跨 minor/major（传播期外）/ 2 关键锚点缺失或代码违规（任何时期）
 set -uo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,6 +31,7 @@ QUIET=0
 STALE_FILTER=""
 ROOTS=()
 CONTENT_CHECK=1
+CODE_CHECK=1
 PROJECT=""
 
 need_val() { [ $# -ge 2 ] || { echo "参数 $1 需要一个值" >&2; exit 2; }; }
@@ -42,8 +44,9 @@ while [ $# -gt 0 ]; do
     --project)   need_val "$@"; PROJECT="$2"; shift ;;
     --project=*) PROJECT="${arg#--project=}" ;;
     --no-content) CONTENT_CHECK=0 ;;
+    --no-code)    CODE_CHECK=0 ;;
     --quiet)     QUIET=1 ;;
-    -h|--help)   sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          echo "未知参数: $arg" >&2; exit 2 ;;
     *)           ROOTS+=("$arg") ;;
   esac
@@ -107,6 +110,16 @@ declare -A CONTENT_BLOCK=()  # proj -> blocker 缺失行（\n 分隔）
 declare -A CONTENT_WARN=()   # proj -> warn 缺失行（\n 分隔）
 declare -A STRUCT=()         # proj -> 章节标题缺失数/总数（仅诊断用）
 
+# 代码轴：模板在锚点清单里声明 code 类规则，派生项目的存量 .py 也要照做。
+# 与内容轴的区别：内容轴问「规则还在不在」，代码轴问「代码有没有按规则做」。
+# 存量不豁免 —— 「历史遗留」正是要抓的东西，否则 fork 带进来的旧写法永远无人察觉。
+declare -A CODE_STATE=()     # proj -> OK / DEBT / NA / OFF
+declare -A CODE_DEBT=()      # proj -> 违规明细行（\n 分隔）
+declare -A CODE_N=()         # proj -> 违规处数
+PY_GREP_EXCLUDES=(--exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=venv
+                  --exclude-dir=.venv --exclude-dir=node_modules --exclude-dir=site-packages
+                  --exclude-dir=build --exclude-dir=dist --exclude-dir=.tox)
+
 anchors_file() { echo "$UPSTREAM/templates/$1/check-anchors.txt"; }
 
 # 模板章节标题（去掉「## N. 」编号）——派生项目允许回填与增删章节，所以只做倾向提示
@@ -144,8 +157,8 @@ content_check() {
   local af; af="$(anchors_file "$tpl")"
   if [ ! -f "$af" ]; then CONTENT["$proj"]="NA"; return; fi
 
-  local block="" warn="" kind sev label val
-  while IFS='|' read -r kind sev label val; do
+  local block="" warn="" kind sev label val arg
+  while IFS='|' read -r kind sev label val arg; do
     case "$kind" in ''|'#'*) continue ;; esac
     [ -n "${val:-}" ] || continue
     case "$kind" in
@@ -185,11 +198,63 @@ content_label() {
   esac
 }
 
+code_label() {
+  case "$1" in
+    OK)   echo "✅ 合规" ;;
+    DEBT) echo "❗日志存量" ;;
+    NA)   echo "· 无代码规则" ;;
+    OFF)  echo "· 已跳过" ;;
+    *)    echo "·" ;;
+  esac
+}
+
+# ---- 代码轴：全仓 .py 的日志规范（含存量）----
+# 逐条读 check-anchors.txt 的 code 锚点：
+#   code|阻断级|标签|require|<grep -E 正则>  至少一个 .py 命中（规则"有没有被用上"）
+#   code|阻断级|标签|forbid|<grep -E 正则>   任何 .py 命中即违规（规则"有没有被违反"）
+# 只排除注释行（整行以 # 开头），不做 AST 级判断——成本低、足够抓 import/getLogger。
+code_check() {
+  local proj="$1" af="$2"
+  CODE_STATE["$proj"]="OFF"; CODE_DEBT["$proj"]=""; CODE_N["$proj"]="0"
+  [ "$CODE_CHECK" = "1" ] || return
+  [ -f "$af" ] || { CODE_STATE["$proj"]="NA"; return; }
+  grep -qE '^code\|' "$af" 2>/dev/null || { CODE_STATE["$proj"]="NA"; return; }
+  if [ -z "$(find "$proj" -name '*.py' -type f -print -quit 2>/dev/null)" ]; then
+    CODE_STATE["$proj"]="NA"; return
+  fi
+
+  local kind sev label mode pat out cnt shown debt="" n=0
+  while IFS='|' read -r kind sev label mode pat; do
+    [ "$kind" = "code" ] || continue
+    [ -n "${pat:-}" ] || continue
+    case "$mode" in
+      require)
+        if ! grep -rqE --include='*.py' "${PY_GREP_EXCLUDES[@]}" -- "$pat" "$proj" 2>/dev/null; then
+          debt+="${label}｜全仓 .py 没有任何一处满足这条规则"$'\n'; n=$((n+1))
+        fi
+        ;;
+      forbid)
+        out="$(grep -rnE --include='*.py' "${PY_GREP_EXCLUDES[@]}" -- "$pat" "$proj" 2>/dev/null \
+               | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#')"
+        if [ -n "$out" ]; then
+          cnt="$(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+          shown="$(printf '%s\n' "$out" | head -4 | sed "s|^$proj/||" | paste -sd ';' - | sed 's|;|; |g')"
+          [ "$cnt" -gt 4 ] && shown="${shown}; …另 $((cnt-4)) 处"
+          debt+="${label}｜${cnt} 处：${shown}"$'\n'; n=$((n+cnt))
+        fi
+        ;;
+    esac
+  done < "$af"
+
+  CODE_DEBT["$proj"]="$debt"; CODE_N["$proj"]="$n"
+  if [ "$n" -gt 0 ]; then CODE_STATE["$proj"]="DEBT"; else CODE_STATE["$proj"]="OK"; fi
+}
+
 # ---- 清单自检：锚点必须真实存在于模板自己的正文里 ----
 # 否则「清单」会变成第二份真源：改了模板措辞却忘改清单时，
 # 所有派生项目都会被误报缺失，告警可信度立刻归零。只写 stderr，不污染表格。
 manifest_audit() {
-  local d t af tplf kind sev label val
+  local d t af tplf kind sev label val arg
   for d in "$UPSTREAM"/templates/*/; do
     [ -d "$d" ] || continue
     t="$(basename "$d")"; af="$d/check-anchors.txt"; tplf="$d/AGENTS.md"
@@ -197,7 +262,7 @@ manifest_audit() {
       echo "⚠️  templates/$t/ 缺 check-anchors.txt —— 该模板跳过内容核验" >&2; continue
     fi
     [ -f "$tplf" ] || continue
-    while IFS='|' read -r kind sev label val; do
+    while IFS='|' read -r kind sev label val arg; do
       case "$kind" in ''|'#'*) continue ;; esac
       [ -n "${val:-}" ] || continue
       case "$kind" in
@@ -206,6 +271,14 @@ manifest_audit() {
             || echo "⚠️  锚点清单失配：templates/$t 的「$label」= $val 在模板正文中找不到，请同步核对" >&2 ;;
         docs)
           [ -f "$d/$val" ] || echo "⚠️  锚点清单失配：templates/$t/$val 不存在（正文却可能引用它）" >&2 ;;
+        code)
+          # code 锚点的正则作用于派生项目的代码，模板正文里自然找不到，所以不查「是否存在」，
+          # 只校验写法：必须四段齐、模式必须是 require / forbid。
+          case "$val" in
+            require|forbid) ;;
+            *) echo "⚠️  锚点清单格式错误：templates/$t 的「$label」模式应为 require/forbid，实际是 $val" >&2 ;;
+          esac
+          [ -n "${arg:-}" ] || echo "⚠️  锚点清单格式错误：templates/$t 的「$label」缺 grep 正则（code|级别|标签|模式|正则）" >&2 ;;
       esac
     done < "$af"
   done
@@ -328,6 +401,7 @@ for root in "${ROOTS[@]}"; do
     IFS='|' read -r tpl local_ver status up_ver cnt <<< "$(inspect_project "$agents")"
     [ "$status" = "NOT_DERIVED" ] && continue
     content_check "$agents" "$tpl"
+    code_check "$proj_dir" "$(anchors_file "$tpl")"
     ROWS+=("${proj_dir}|${tpl}|${local_ver}|${status}|${up_ver}|${cnt}")
   done < <(find "$root" -maxdepth "$depth" -name AGENTS.md -type f 2>/dev/null | sort)
 done
@@ -352,10 +426,12 @@ label_of() {
 }
 
 # ---- 过滤 ----
-# 内容缺失的行永不被过滤掉：版本号对得上但正文被重写，正是最该看见的情况。
+# 内容缺失 / 代码违规的行永不被过滤掉：版本号对得上但正文被重写、或正文在而代码不照做，
+# 正是最该看见的情况。
 passes() {
-  local st="$1" cs="${2:-}"
+  local st="$1" cs="${2:-}" cds="${3:-}"
   [ "$cs" = "MISS" ] && return 0
+  [ "$cds" = "DEBT" ] && return 0
   [ "$QUIET" = "1" ] && [ "$st" = "CURRENT" ] && return 1
   case "$STALE_FILTER" in
     "")      return 0 ;;
@@ -368,14 +444,20 @@ passes() {
 # ---- 输出 ----
 c_total=0; c_current=0; c_patch=0; c_minor=0; c_major=0; c_pre=0; c_ahead=0
 c_cok=0; c_cwarn=0; c_cmiss=0
+c_code_ok=0; c_code_debt=0; c_code_na=0
 for row in "${ROWS[@]}"; do
   IFS='|' read -r proj _ _ st _ _ <<< "$row"
-  passes "$st" "${CONTENT[$proj]:-}" || continue
+  passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
   c_total=$((c_total+1))
   case "${CONTENT[$proj]:-}" in
     OK)   c_cok=$((c_cok+1)) ;;
     WARN) c_cwarn=$((c_cwarn+1)) ;;
     MISS) c_cmiss=$((c_cmiss+1)) ;;
+  esac
+  case "${CODE_STATE[$proj]:-}" in
+    OK)   c_code_ok=$((c_code_ok+1)) ;;
+    DEBT) c_code_debt=$((c_code_debt+1)) ;;
+    *)    c_code_na=$((c_code_na+1)) ;;
   esac
   case "$st" in
     CURRENT) c_current=$((c_current+1)) ;;
@@ -390,18 +472,18 @@ done
 if [ "$FORMAT" = "markdown" ]; then
   echo "<!-- 由 tools/check-derived.sh 于 $(date '+%Y-%m-%d %H:%M') 生成，请勿手改 -->"
   echo
-  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 |"
-  echo "|---|---|---|---|---|---|---|"
+  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 | 代码 |"
+  echo "|---|---|---|---|---|---|---|---|"
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
-    passes "$st" "${CONTENT[$proj]:-}" || continue
-    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") |"
+    passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
+    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") | $(code_label "${CODE_STATE[$proj]:-}") |"
   done
 elif [ "$FORMAT" = "detail" ]; then
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
-    passes "$st" "${CONTENT[$proj]:-}" || continue
-    cs="${CONTENT[$proj]:-}"
+    passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
+    cs="${CONTENT[$proj]:-}"; cst="${CODE_STATE[$proj]:-}"
     echo "── $(basename "$proj")  [$proj]"
     echo "   模板：${tpl}  声明版本：${local_ver}  上游：${up_ver}  版本：$(label_of "$st")"
     echo "   内容：$(content_label "$cs")"
@@ -410,6 +492,10 @@ elif [ "$FORMAT" = "detail" ]; then
     fi
     if [ -n "${CONTENT_WARN[$proj]:-}" ]; then
       printf '%s' "${CONTENT_WARN[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ○缺失（提示）：$l"; done
+    fi
+    echo "   代码：$(code_label "$cst")${cst:+$( [ "$cst" = "DEBT" ] && echo "（${CODE_N[$proj]} 处，存量不豁免）" )}"
+    if [ -n "${CODE_DEBT[$proj]:-}" ]; then
+      printf '%s' "${CODE_DEBT[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ❗代码违规：$l"; done
     fi
     if [ -n "${STRUCT[$proj]:-}" ]; then
       echo "   结构：章节标题缺 ${STRUCT[$proj]}（仅提示；缺失较多时疑似重写，请确认关键节未被丢弃）"
@@ -420,13 +506,13 @@ elif [ "$FORMAT" = "detail" ]; then
     echo
   done
 else
-  printf "%-40s %-16s %-8s %-8s %-5s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容"
-  printf '%.0s─' {1..110}; echo
+  printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容" "代码"
+  printf '%.0s─' {1..124}; echo
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
-    passes "$st" "${CONTENT[$proj]:-}" || continue
-    printf "%-40s %-16s %-8s %-8s %-5s %-14s %s\n" \
-      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")"
+    passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
+    printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %s\n" \
+      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")" "$(code_label "${CODE_STATE[$proj]:-}")"
   done
 fi
 
@@ -434,6 +520,9 @@ echo
 echo "扫描 ${c_total} 个：最新 ${c_current} · 落后patch ${c_patch} · 跨minor ${c_minor} · 跨major ${c_major} · 早于版本行 ${c_pre} · 领先 ${c_ahead}"
 if [ "$CONTENT_CHECK" = "1" ]; then
   echo "内容核验：齐全 ${c_cok} · 有提示 ${c_cwarn} · ❗关键锚点缺失 ${c_cmiss}"
+fi
+if [ "$CODE_CHECK" = "1" ]; then
+  echo "代码核验：合规 ${c_code_ok} · ❗存量违规 ${c_code_debt} · 无规则 ${c_code_na}"
 fi
 
 # ---- 内容缺失明细（与「落后版本」分开列，两者含义不同）----
@@ -449,6 +538,22 @@ if [ "$c_cmiss" -gt 0 ] && [ "$FORMAT" != "detail" ]; then
   done
   echo "   修法：cd 到上游仓库跑 tools/sync-check.sh <该项目路径> 看完整差异，"
   echo "         再按上游同名节逐节补回（禁止整文件覆盖，禁止改已回填内容）。"
+fi
+
+# ---- 代码违规明细（存量不豁免：这是"知道规矩却没执行"，不是版本落后）----
+if [ "$c_code_debt" -gt 0 ] && [ "$FORMAT" != "detail" ]; then
+  echo
+  echo "❗代码违规（${c_code_debt} 个项目）——含存量文件，不因「历史遗留 / fork 带进来的」豁免："
+  for row in "${ROWS[@]}"; do
+    IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
+    [ "${CODE_STATE[$proj]:-}" = "DEBT" ] || continue
+    while IFS= read -r l; do
+      [ -n "$l" ] && echo "   $(basename "$proj")  →  $l"
+    done <<< "${CODE_DEBT[$proj]:-}"
+  done
+  echo '   修法：全仓 .py 统一 from astrbot.api import logger；把 import logging /'
+  echo '         logging.getLogger(...) / loguru 全部换掉，不要留「SDK 缺失时退回标准库」的降级分支；'
+  echo '         改完重跑本脚本，代码栏变 ✅ 才算迁移完成。'
 fi
 
 # ---- 传播期：上游刚发版时，派生项目来不及跟进是正常的 ----
@@ -473,12 +578,16 @@ if [ "$in_grace" = "1" ]; then
   if [ "$c_cmiss" -gt 0 ]; then
     echo "    注意：内容缺失不享受传播期豁免——刚发版也不会让已有章节凭空补上。"
   fi
+  if [ "$c_code_debt" -gt 0 ]; then
+    echo "    注意：代码违规更不享受传播期豁免——存量代码不会因为上游发版自己变合规。"
+  fi
 fi
 
 # ---- 退出码 ----
-# 2 = 关键锚点缺失（任何时期都算，不受传播期与 --stale 过滤影响）
+# 2 = 关键锚点缺失或代码违规（任何时期都算，不受传播期与 --stale 过滤影响）
 # 1 = 传播期外且跨 minor/major
 # 0 = 无问题（落后几个 patch 恒为 0）
 if [ "$CONTENT_CHECK" = "1" ] && [ "$c_cmiss" -gt 0 ]; then exit 2; fi
+if [ "$CODE_CHECK" = "1" ] && [ "$c_code_debt" -gt 0 ]; then exit 2; fi
 if [ "$in_grace" = "1" ]; then exit 0; fi
 [ $((c_minor + c_major)) -eq 0 ]

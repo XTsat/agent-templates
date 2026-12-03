@@ -16,6 +16,7 @@ text|blocker|更新流程|更新 AGENTS
 text|warn|来源可追溯|agent-templates
 text|warn|版本行|模板版本
 text|warn|views 显示名|页面显示名
+text|blocker|日志来源|日志唯一来源
 docs|blocker|CHANGELOG 细则|docs/changelog.md
 docs|blocker|README 细则|docs/readme.md
 docs|blocker|提交细则|docs/commit.md
@@ -27,3 +28,13 @@ docs|warn|metadata 细则|docs/metadata.md
 docs|blocker|目录/架构细则|docs/structure.md
 docs|blocker|代码细则|docs/code.md
 docs|blocker|检查清单|docs/checklist.md
+#
+# 代码轴（code）：扫派生项目的存量 .py，不看版本号、不豁免「历史遗留」。
+# 格式：code|级别|标签|模式|grep -E 正则
+#   require —— 全仓至少一处 .py 命中（规则被用上了：日志来源确实是 astrbot.api）
+#   forbid  —— 任何 .py 命中即违规（规则被违反了：自建 logger / 第三方日志库）
+# 整行注释（以 # 开头）不计入 forbid。
+code|blocker|取 logger 只认 astrbot.api|require|from[[:space:]]+astrbot\.api[[:space:]]+import[[:space:]]+.*logger([^_[:alnum:]]|$)
+code|blocker|禁止标准库 logging|forbid|^[[:space:]]*(import[[:space:]]+.*,[[:space:]]*logging([[:space:]]|,|$)|import[[:space:]]+logging([[:space:]]|,|$)|from[[:space:]]+logging[[:space:]]+import)
+code|blocker|禁止自建 logger|forbid|logging\.getLogger[[:space:]]*\(
+code|blocker|禁止第三方日志库|forbid|^[[:space:]]*(import[[:space:]]+loguru|from[[:space:]]+loguru[[:space:]]+import)
