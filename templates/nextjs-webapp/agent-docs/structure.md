@@ -36,6 +36,8 @@ project-root/
 ├── tsconfig.json
 ├── next.config.ts
 ├── tailwind.config.ts          # 仅 Tailwind v3 兼容；v4 用 globals.css 的 @theme
+├── agent-docs/                 # 模板细则页（随模板复制而来，不是项目文档）
+├── docs/                       # 项目自己的额外文档（若有；与 agent-docs 是两回事）
 ├── CHANGELOG.md
 ├── README.md                   # 中文 README（权威版本）
 └── README_en.md                # 英文 README（可选，有则必须与中文版同步）

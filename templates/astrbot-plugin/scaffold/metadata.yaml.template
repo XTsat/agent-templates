@@ -16,4 +16,4 @@ tags:                                      # 可选：搜索关键词——全�
   - 关键词2
   - 关键词3
   - 关键词4
-# category: utility                        # 可选：市场分类，单一 ID（不是列表、不写中文名）。按主要用途选一个：utility/ai_context/entertainment/game/media/productivity/integration/platform_adapter/provider_adapter/other；填市场没定义的 ID 会静默未分类。细则见 docs/metadata.md
+# category: utility                        # 可选：市场分类，单一 ID（不是列表、不写中文名）。按主要用途选一个：utility/ai_context/entertainment/game/media/productivity/integration/platform_adapter/provider_adapter/other；填市场没定义的 ID 会静默未分类。细则见 agent-docs/metadata.md

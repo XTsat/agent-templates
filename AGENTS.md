@@ -11,7 +11,7 @@
 每个模板目录必须满足：
 
 - **入口自包含**：agent 只读该目录下的 `AGENTS.md`，就能拿到**身份、硬规则与细则索引**，不会因不知去哪查而漏掉必做动作。
-- **细则可就近外置**：篇幅大的示例与参考放在同目录 `docs/`，由 `AGENTS.md` 的索引表点名。**外置文件不得使用候选文件名**（`AGENTS.md` / `CLAUDE.md` / `AGENTS.local.md` / `CLAUDE.local.md`），否则它会重新进入同一份字节预算，等于没外置。
+- **细则就近外置，且目录名不与项目文档撞车**：篇幅大的示例与参考放在同目录 `agent-docs/`，由 `AGENTS.md` 的索引表点名。**不要用 `docs/`**——那是项目自己的文档目录（多数项目已有），两者同名会在派生项目里混成一堆，也让人分不清哪份是规范、哪份是项目文档。**外置文件不得使用候选文件名**（`AGENTS.md` / `CLAUDE.md` / `AGENTS.local.md` / `CLAUDE.local.md`），否则它会重新进入同一份字节预算，等于没外置。
 - **独立可用**：模板不得依赖本仓库其它文件（agent 可能只被引到单个模板文件）。
 
 ---
@@ -21,11 +21,11 @@
 ```
 templates/<项目类型>/
 ├── AGENTS.md        # 入口：身份 + 硬规则 + 索引（≤ 16 KB，见 §4.2）
-├── docs/            # 细则页（可选；非候选文件名，见 §1）
+├── agent-docs/      # 细则页（可选；非候选文件名，见 §1）
 └── scaffold/        # 骨架文件，后缀固定 .template
 ```
 
-完整目录（含 `docs/`、`skills/` 与各模板具体骨架）见根 [`README.md`](README.md) 的「目录结构」——那里是唯一真源，本节不重复。
+完整目录（含 `agent-docs/`、`skills/` 与各模板具体骨架）见根 [`README.md`](README.md) 的「目录结构」——那里是唯一真源，本节不重复。
 
 > 通用兜底：不适用专用模板的项目类型（Python/Go/Rust 库、CLI、脚本、文档站等）使用 `templates/generic/`，判定顺序为 `astrbot-plugin` → `nextjs-webapp` → `generic`。
 
@@ -79,12 +79,12 @@ DSH 的指令预算为 **65,536 字节/条指令链**，扣掉 `<system-reminder
 | 文件 | 上限 | 理由 |
 |---|---|---|
 | 根 `AGENTS.md` | **10 KB** | 所有会话必读，越短越好；留足扩展空间 |
-| `docs/*.md`（每个） | **10 KB** | `read` 单次返回上限 50 KB，超过要分次读，模型会放弃 |
+| 根 `docs/*.md` 与模板 `agent-docs/*.md`（每页） | **10 KB** | 不在自动注入范围内、按需读，上限是可读性护栏而非指令预算；`read` 单次返回 50 KB 以上会退化成部分读出 + 二次翻页 |
 | 模板 `AGENTS.md` 核心 | **16 KB** | 根(8.3K)+三模板同批约 29.9K < 65,536；单模板上限实测 18 KB，取 16 KB 留余量 |
 | 派生项目 `AGENTS.md` + `AGENTS.local.md` | **60 KB** | 两者共享同一预算，超了会整份丢弃较大的那个 |
 
-- 加内容前先量：`wc -c AGENTS.md docs/*.md templates/*/AGENTS.md`
-- 超限时**外移**（进 `docs/`，非候选文件名）或**删除**，不要靠"再压一点"过关。
+- 加内容前先量：`wc -c AGENTS.md docs/*.md templates/*/AGENTS.md templates/*/agent-docs/*.md`
+- 超限时**外移**（根仓库进 `docs/`、模板进 `agent-docs/`，均非候选文件名）或**删除**，不要靠"再压一点"过关——压缩会顺手改坏语义（把「建议」压成「强制」这类），宁可拆页。
 - 派生项目侧优先**删重复内容**（如内嵌的 Changelog 副本），再考虑外移。
 - **派生项目版本以各自 `AGENTS.md` 头部的「模板版本」行为唯一真源**。查差距跑 `tools/check-derived.sh`；**禁止**手工维护版本汇总表——双写必然有一个是错的。**落后几个 patch 是常态**（模板高频发版），只有跨 minor/major 才值得跟进。
 
@@ -99,4 +99,4 @@ DSH 的指令预算为 **65,536 字节/条指令链**，扣掉 `<system-reminder
 
 ## 5. 提取模板（要点，细则见 [`docs/workflow.md`](docs/workflow.md)）
 
-用户要求「让 agent 从这个仓库学习规范并用到某个项目」时：判定模板类型（`astrbot_plugin_` 前缀 → `astrbot-plugin`；Next.js + TS → `nextjs-webapp`；其余 → `generic`），读该模板 `AGENTS.md` 与其索引指向的 `docs/`，连同 `scaffold/` 与 `docs/` 一起复制过去。目标项目已有同名文件时**先读再合并**，不得整文件覆盖。
+用户要求「让 agent 从这个仓库学习规范并用到某个项目」时：判定模板类型（`astrbot_plugin_` 前缀 → `astrbot-plugin`；Next.js + TS → `nextjs-webapp`；其余 → `generic`），读该模板 `AGENTS.md` 与其索引指向的 `agent-docs/`，连同 `scaffold/` 与 `agent-docs/` 一起复制过去。目标项目已有同名文件时**先读再合并**，不得整文件覆盖。

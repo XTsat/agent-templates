@@ -101,7 +101,7 @@ Conventional Commits：`<type>(<scope>): <subject>` + 可选正文 + 可选 foot
 **四条全满足才提示提交**：
 
 - 当前任务的功能目标全部达成——没有未接线的入口、占位实现、「后续再做」的 TODO；
-- 提交前验证已跑通（本仓库为规范仓，无运行时代码，此项按 `git status` 与 `tools/sync-check.sh` 等适用自检判定；项目侧按 `docs/code.md` 声明的构建 / 类型检查 / 测试 / 冒烟）；
+- 提交前验证已跑通（本仓库为规范仓，无运行时代码，此项按 `git status` 与 `tools/sync-check.sh` 等适用自检判定；项目侧按 `agent-docs/code.md` 声明的构建 / 类型检查 / 测试 / 冒烟）；
 - 关联文档已同步（`README.md` 表格、本仓库索引、派生项目侧 CHANGELOG / README / 配置表）；
 - `git status` 里的改动同属**一个可单独描述、单独回滚的完整变更**，无调试残留与临时文件。
 

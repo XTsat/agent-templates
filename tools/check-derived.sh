@@ -5,7 +5,7 @@
 #   tools/check-derived.sh                 # 扫描默认根目录
 #   tools/check-derived.sh ~/workspace     # 扫描指定根目录（可多个）
 #   tools/check-derived.sh --format=markdown
-#   tools/check-derived.sh --format=detail # 逐项目列出缺失锚点、缺失 docs、代码违规
+#   tools/check-derived.sh --format=detail # 逐项目列出缺失锚点、缺失 agent-docs、代码违规
 #   tools/check-derived.sh --project ~/x   # 只检查一个派生项目（等价 tools/sync-check.sh ~/x）
 #   tools/check-derived.sh --stale=minor   # 只报告落后到 minor/major 档的（推荐用于推送前）
 #   tools/check-derived.sh --quiet         # 只输出非最新的
@@ -168,7 +168,7 @@ content_check() {
           else warn+="${label}｜${val}"$'\n'; fi
         fi
         ;;
-      docs)
+      agent-docs)
         # 只在正文真的引用了该路径时才要求文件存在：正文没引用 = 老版本正文内联，
         # 属正常；正文引用了但文件不在 = 悬挂指针，规则静默失效。
         if grep -qF -- "$val" "$agents" 2>/dev/null && [ ! -f "$proj/$val" ]; then
@@ -269,7 +269,7 @@ manifest_audit() {
         text)
           grep -qF -- "$val" "$tplf" 2>/dev/null \
             || echo "⚠️  锚点清单失配：templates/$t 的「$label」= $val 在模板正文中找不到，请同步核对" >&2 ;;
-        docs)
+        agent-docs)
           [ -f "$d/$val" ] || echo "⚠️  锚点清单失配：templates/$t/$val 不存在（正文却可能引用它）" >&2 ;;
         code)
           # code 锚点的正则作用于派生项目的代码，模板正文里自然找不到，所以不查「是否存在」，
@@ -500,8 +500,8 @@ elif [ "$FORMAT" = "detail" ]; then
     if [ -n "${STRUCT[$proj]:-}" ]; then
       echo "   结构：章节标题缺 ${STRUCT[$proj]}（仅提示；缺失较多时疑似重写，请确认关键节未被丢弃）"
     fi
-    if [ "$CONTENT_CHECK" = "1" ] && [ "$tpl" != "未知" ] && [ -d "$UPSTREAM/templates/$tpl/docs" ]; then
-      echo "   上游 docs：$(cd "$UPSTREAM/templates/$tpl/docs" && echo *.md | tr ' ' ',')"
+    if [ "$CONTENT_CHECK" = "1" ] && [ "$tpl" != "未知" ] && [ -d "$UPSTREAM/templates/$tpl/agent-docs" ]; then
+      echo "   上游 agent-docs：$(cd "$UPSTREAM/templates/$tpl/agent-docs" && echo *.md | tr ' ' ',')"
     fi
     echo
   done

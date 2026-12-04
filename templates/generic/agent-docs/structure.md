@@ -18,7 +18,8 @@
 | `{{ 依赖清单文件 }}` | ✅ | 依赖声明（`requirements.txt` / `pyproject.toml` / `package.json` / `Cargo.toml` …） |
 | `.gitignore` | ✅ | Git 忽略规则 |
 | `tests/` | 可选 | 测试目录——**仅在项目已有测试时保留**，不主动新建 |
-| `docs/` | 可选 | 额外文档 |
+| `agent-docs/` | ✅ | **模板细则页**（随模板复制而来，不是项目文档）：`AGENTS.md` 索引表点名的那些 `.md` |
+| `docs/` | 可选 | **项目自己的**额外文档（架构说明、使用指南等），与上面的 `agent-docs/` 是两回事 |
 
 ## 标准目录结构
 
@@ -27,7 +28,8 @@ project-root/
 ├── {{ 源码目录 }}          # 主代码（库源码 / src / cmd / app）
 ├── tests/                 # 测试（仅在项目已有测试时）
 ├── scripts/               # 构建/维护脚本（若有）
-├── docs/                  # 额外文档（若有）
+├── agent-docs/            # 模板细则页（随模板复制而来，不是项目文档）
+├── docs/                  # 项目自己的额外文档（若有）
 ├── CHANGELOG.md
 ├── README.md
 ├── LICENSE                # 许可证（可选，用户明确指定时才创建）

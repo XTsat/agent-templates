@@ -1,8 +1,8 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.3.8-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
-[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.3.4-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
-[![generic](https://img.shields.io/badge/generic-v0.3.4-blue?style=flat-square)](templates/generic/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.0-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.0-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
+[![generic](https://img.shields.io/badge/generic-v0.4.0-blue?style=flat-square)](templates/generic/AGENTS.md)
 
 > 一套**可直接被 AI 编码代理（agent）自动读取并遵循**的项目规范模板仓库。
 > 每个模板目录都是**自包含**的：agent 只需读取对应模板的 `AGENTS.md`，即可一次性学会该类项目的全部约定（架构、代码规范、文档维护、提交流程）。
@@ -81,13 +81,14 @@ agent-templates/
 │   ├── git.md                   #   提交信息每个字段该写什么、何时主动展示提交方案
 │   └── workflow.md              #   把模板用到新项目、往派生项目复制
 ├── tools/
-│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 docs）+ 代码轴（存量日志）
+│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 agent-docs）+ 代码轴（存量日志）
 │   └── sync-check.sh            # 单个派生项目一条命令拿差异（= --project）
 ├── LICENSE
 ├── templates/
 │   ├── astrbot-plugin/          # AstrBot 插件（Python）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
-│   │   ├── check-anchors.txt    #   内容/代码核验锚点清单（text|docs|code；不占正文预算）
+│   │   ├── agent-docs/          #   细则页（11 页；名字与项目自己的 docs/ 区分开）
+│   │   ├── check-anchors.txt    #   内容/代码核验锚点清单（text|agent-docs|code；不占正文预算）
 │   │   └── scaffold/            #   项目骨架文件
 │   │       ├── main.py.template
 │   │       ├── metadata.yaml.template
@@ -99,12 +100,14 @@ agent-templates/
 │   │       └── i18n.example     #   .astrbot-plugin/i18n 国际化示例
 │   ├── nextjs-webapp/           # Web 应用（Next.js + TS + Tailwind）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
+│   │   ├── agent-docs/          #   细则页（7 页；名字与项目自己的 docs/ 区分开）
 │   │   └── scaffold/            #   项目骨架文件
 │   │       ├── CHANGELOG.md.template
 │   │       ├── README.md.template
 │   │       └── i18n.example     #   i18n 语言文件示例（zh-CN / en 成对）
 │   └── generic/                 # 通用兜底模板（库 / CLI / 脚本 / 文档站等）
 │       ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
+│       ├── agent-docs/          #   细则页（7 页；名字与项目自己的 docs/ 区分开）
 │       └── scaffold/            #   项目骨架文件
 │           ├── CHANGELOG.md.template
 │           └── README.md.template
