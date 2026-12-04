@@ -6,7 +6,7 @@
 >
 > 文档中的 `{{ 占位 }}` 由 **agent 进入项目后第一件事填写**：本文件填项目定位与类型，`docs/code.md` 填技术栈与命令，`docs/structure.md` 填文件清单与分层约定。
 >
-> **模板版本**：v0.3.3（2026-12-04） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.3.4（2026-12-04） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/generic/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
 > 用户说「更新 AGENTS」时：拉取来源模板最新版 → 跑上游 `tools/sync-check.sh <本项目路径>` 拿缺失清单（版本号一致 ≠ 正文齐全，核对同目录 `check-anchors.txt`）→ 与本地逐节比对（**含 `docs/` 各细则页**）→ 合并（保留本项目已回填的技术栈、目录结构与项目特有约定，**禁止把已填内容改回 `{{ 占位 }}`**）→ 展示 diff 与改动清单，等用户确认后落盘，并把头部「模板版本」改到合并到的版本。**`docs/` 必须整个带走**——缺页 = 那一类规则静默失效。**禁止整文件覆盖**。
 
@@ -60,7 +60,7 @@ CLI / 服务 / 库的对外入口必须提供 `--help` 或 README 中完整的 A
 
 | 你要做的事 | 先读 |
 |---|---|
-| 写 / 改 `CHANGELOG.md`（流程、格式、写作视角、版本号联动） | [`docs/changelog.md`](docs/changelog.md) |
+| 写 / 改 `CHANGELOG.md`（流程、写作硬标准、格式、版本号联动） | [`docs/changelog.md`](docs/changelog.md) |
 | 写 / 改 `README.md`（板块结构、写作视角、双语） | [`docs/readme.md`](docs/readme.md) |
 | 写代码（命名、类型、日志、并发、数据、配置、接口） | [`docs/code.md`](docs/code.md) |
 | 定目录结构、分层、新文件放哪 | [`docs/structure.md`](docs/structure.md) |
@@ -68,6 +68,8 @@ CLI / 服务 / 库的对外入口必须提供 `--help` 或 README 中完整的 A
 | 提交信息（type / scope / subject / 正文 / 粒度） | [`docs/commit.md`](docs/commit.md) |
 | 收尾自查（每次改动 / 提交前 / 按需） | [`docs/checklist.md`](docs/checklist.md) |
 
+> **CHANGELOG 硬标准（写在这里，不必翻页）**：每条必须能回答「使用者手上的版本到这个版本，他**感知到**什么不同」。出现函数/类/模块名、文件路径、源码后缀、缓存与并发策略、重构或依赖升级 = **不合规——格式再对也不合规**。纯内部改动不记入。逐条判据、正反例与 30 秒自检见 [`docs/changelog.md`](docs/changelog.md) 的「写作硬标准」。
+>
 > 索引表中任一文件缺失 = **该节规则整节失效**（不是「少个附件」），按规范缺陷处理：复制模板时 `docs/` 必须整个带走，并跑上游 `tools/sync-check.sh` 核验。
 
 **多会话并行**：改 `CHANGELOG.md` / `README.md` 前必须先读当前内容，只做定位式追加，**严禁整文件覆盖**（会盖掉他人条目）。完整协议见 [`docs/changelog.md`](docs/changelog.md) 的「多会话并行开发」节——**该文件缺失时本句只是残缺提醒，协议本身失效**。

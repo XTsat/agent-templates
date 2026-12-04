@@ -16,6 +16,7 @@ text|blocker|更新流程|更新 AGENTS
 text|warn|来源可追溯|agent-templates
 text|warn|版本行|模板版本
 text|warn|提交时机|功能完整做完
+text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 docs|blocker|CHANGELOG 细则|docs/changelog.md
 docs|blocker|README 细则|docs/readme.md
 docs|blocker|提交细则|docs/commit.md

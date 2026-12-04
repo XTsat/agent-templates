@@ -45,10 +45,10 @@ templates/<项目类型>/
 
 | 你要做的事 | 先读 |
 |---|---|
-| 写或改任何模板正文（章节怎么排、规范怎么写、示例怎么给） | [`docs/templates.md`](docs/templates.md) |
-| 新增模板类型、加骨架文件 | [`docs/templates.md`](docs/templates.md) → 一、章节要求 |
-| 判断某条模板规则该怎么措辞、要不要给正反例 | [`docs/templates.md`](docs/templates.md) → 三、编写规范 |
-| 判断该递增哪个模板版本、递增哪一档（patch/minor/major） | [`docs/templates.md`](docs/templates.md) → 「模板版本」条 |
+| 新增模板类型、加骨架文件、模板该有哪些章节 | [`docs/templates.md`](docs/templates.md) |
+| 写或改任何模板正文（措辞、示例、正反例、门禁型规则） | [`docs/templates-writing.md`](docs/templates-writing.md) |
+| 判断某条模板规则该怎么措辞、要不要给正反例 | [`docs/templates-writing.md`](docs/templates-writing.md) |
+| 判断该递增哪个模板版本、递增哪一档（patch/minor/major） | [`docs/templates-writing.md`](docs/templates-writing.md) → 「模板版本」条 |
 | 写提交信息（type 怎么选、scope 取什么、正文要不要写、footer 放什么） | [`docs/git.md`](docs/git.md) |
 | 把模板用到新项目、往派生项目复制 | [`docs/workflow.md`](docs/workflow.md) |
 | 查派生项目版本差距、内容是否被重写、存量代码是否合规（日志）、要不要跟进 | 跑 `tools/check-derived.sh` / 单个项目跑 `tools/sync-check.sh <路径>`（见 [`docs/workflow.md`](docs/workflow.md) 四） |
@@ -70,7 +70,7 @@ templates/<项目类型>/
 - **push 前必须复述用户本轮原话**：如「依据你本轮说的『推送』，执行 push」；引不出原话就先问。同时展示待推送提交（hash + 标题）、目标分支与 tag，确认后才推。
 - **授权一次性，不延续**：确认只对当次动作生效。展示后改动再变（哪怕一行）、用户仅表示满意、授权来自上一轮 / 上一会话 / 恢复后的会话，均**不视为授权**；确认 commit ≠ 授权 push。
 - **推送前先递增模板版本**：核对改动涉及的模板其头部「模板版本」是否已递增，并在推送确认里写明新版本号（如 `generic v0.1.0 → v0.2.0`）。
-- **tag 只标重构点**：日常版本递增不打 tag；只有结构性重构才打 annotated tag `v<版本>`，指向重构那次提交本身——细则见 [`docs/templates.md`](docs/templates.md)「仓库 tag」条。
+- **tag 只标重构点**：日常版本递增不打 tag；只有结构性重构才打 annotated tag `v<版本>`，指向重构那次提交本身——细则见 [`docs/templates-writing.md`](docs/templates-writing.md)「仓库 tag」条。
 
 ### 4.2 字节预算（超了就静默丢规则）
 
