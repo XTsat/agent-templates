@@ -4,7 +4,7 @@
 >
 > 适用项目：基于 Next.js + React + TypeScript + Tailwind CSS 的 Web 应用（App Router + pnpm）。
 >
-> **模板版本**：v0.3.2（2026-12-04） —— 本行标记本文件对应的 `nextjs-webapp` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.3.3（2026-12-04） —— 本行标记本文件对应的 `nextjs-webapp` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/nextjs-webapp/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
 > 用户说「更新 AGENTS」时：拉取来源模板最新版 → 跑上游 `tools/sync-check.sh <本项目路径>` 拿缺失清单（版本号一致 ≠ 正文齐全，核对同目录 `check-anchors.txt`）→ 与本地逐节比对（**含 `docs/` 各细则页**）→ 合并（保留本项目已回填的项目名、目录结构、环境变量与项目特有约定）→ 展示 diff 与改动清单，等用户确认后落盘，并把头部「模板版本」改到合并到的版本。**`docs/` 必须整个带走**——缺页 = 那一类规则静默失效。**禁止整文件覆盖**。
 
@@ -65,6 +65,7 @@ Next.js（App Router）、React 19+、TypeScript 严格模式、Tailwind CSS v4�
 - **用户选定标题（或自拟并确认）后才 commit**；**禁止自动推送**：commit 后停手汇报，不得顺势 push；推送须复述用户本轮原话、展示待推提交（hash + 标题）与目标分支/tag，取得本轮确认后才推；授权一次性，不延续（确认 commit ≠ 授权 push）。
 - **版本号只在准备发布时递增**：日常提交不碰 `package.json` 的 `version`；一次发版汇总多个提交后才确认版本号，并把 README 徽章、`messages/*.json` 等辅助位置同步到同一新号。
 - **提交前必须跑**：`pnpm build`（或 `pnpm lint`）通过。
+- **测试默认不写**：不主动新建测试文件、不为每次改动补测试、不把测试当提交门槛——只有用户明确要求「写测试 / 加单测」时才写。**禁止为「防止某实现被改回去」写测试**锁死内部细节（组件结构、类名、文案字符串），那会让正常改版变红；验证靠 `pnpm build` 通过，不靠断言实现。
 - 提交信息的内容标准（各 type 用法、scope、subject 长度、正文与 footer、粒度、正反例）见 [`docs/commit.md`](docs/commit.md)。
 
 ## 7. 最终检查清单

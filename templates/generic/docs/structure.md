@@ -17,7 +17,7 @@
 | `{{ 主入口文件 }}` | ✅ | 项目入口（库的对外 API / CLI 的 main / 服务的启动文件） |
 | `{{ 依赖清单文件 }}` | ✅ | 依赖声明（`requirements.txt` / `pyproject.toml` / `package.json` / `Cargo.toml` …） |
 | `.gitignore` | ✅ | Git 忽略规则 |
-| `tests/` | 可选 | 测试目录 |
+| `tests/` | 可选 | 测试目录——**仅在项目已有测试时保留**，不主动新建 |
 | `docs/` | 可选 | 额外文档 |
 
 ## 标准目录结构
@@ -25,7 +25,7 @@
 ```
 project-root/
 ├── {{ 源码目录 }}          # 主代码（库源码 / src / cmd / app）
-├── tests/                 # 测试（若有）
+├── tests/                 # 测试（仅在项目已有测试时）
 ├── scripts/               # 构建/维护脚本（若有）
 ├── docs/                  # 额外文档（若有）
 ├── CHANGELOG.md
