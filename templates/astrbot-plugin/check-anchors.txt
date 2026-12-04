@@ -15,6 +15,7 @@ text|blocker|覆盖禁止|禁止整文件覆盖
 text|blocker|更新流程|更新 AGENTS
 text|warn|来源可追溯|agent-templates
 text|warn|版本行|模板版本
+text|warn|提交时机|功能完整做完
 text|warn|views 显示名|页面显示名
 text|blocker|日志来源|日志唯一来源
 docs|blocker|CHANGELOG 细则|docs/changelog.md
