@@ -30,5 +30,5 @@
 - [ ] 发版 → 只改 `metadata.yaml` 的 `version`（与 CHANGELOG 版本段、tag 一致），并同步 `@register`、README 徽章、i18n
 - [ ] 新建项目 → 未自行创建 `LICENSE`、README 无许可证章节
 - [ ] 改了 README → 头部首行 `<img src="logo.png" alt="插件名" width="160" />`（中英两版都有、`alt` 已填）；配置 > 4 项时按类别分组、单类 ≥ 4 项折叠；未写分步安装
-- [ ] 改了 CHANGELOG 折叠 → `[Unreleased]` 与最近 3 段展开，第 4 段起各自 `<details>`，带 `⚠️ 破坏性变更` 的永不折叠（细则见 [`changelog-format.md`](changelog-format.md)）
+- [ ] 改了 CHANGELOG 折叠 → `[Unreleased]` 与最近 5 段展开，第 6 段起各自 `<details>`，每个 `<summary>` 是「版本号 (日期) — 一句话重点」（不只有日期、不罗列全部条目），带 `⚠️ 破坏性变更` 的永不折叠（细则见 [`changelog-format.md`](changelog-format.md)）
 - [ ] 首次进入项目 → 项目特定内容已回填，无残留占位
