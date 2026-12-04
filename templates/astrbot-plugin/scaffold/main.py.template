@@ -22,6 +22,18 @@ from astrbot.api import AstrBotConfig, logger
 #         return await (getter(umo=umo) if umo else getter())
 #     return self.context.get_using_provider(umo) if umo else self.context.get_using_provider()  # 旧版同步
 
+# 让模型直接调用插件功能时（工具描述、命名前缀、权限自判见 agent-docs/llm-tools.md）：
+# @filter.llm_tool("{{ command_prefix }}_status")   # 名字必须带插件前缀，跨插件不能重名
+# async def llm_status(self, event: AstrMessageEvent) -> str:
+#     """查看当前插件状态。
+#
+#     当用户询问插件运行状态时调用。只读，不修改。
+#     """
+#     # 写操作工具必须在函数体内自己判权：命令的 @filter.permission_type 不会作用到工具
+#     if not event.is_admin():
+#         return "[权限不足] 仅管理员可执行"
+#     return "状态正常"
+
 PLUGIN_NAME = "{{ plugin_name }}"
 DEFAULT_HELP_TEXT = "{{ plugin_name }} 帮助信息"
 

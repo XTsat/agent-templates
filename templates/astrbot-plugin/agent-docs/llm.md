@@ -1,6 +1,6 @@
 # 模型调用（Provider / text_chat）
 
-> 本文件是 [`../AGENTS.md`](../AGENTS.md) 的细则页：插件要调用 AstrBot 的大模型 / Provider 时，怎么取模型、怎么发请求、失败怎么办。
+> 本文件是 [`../AGENTS.md`](../AGENTS.md) 的细则页：插件要调用 AstrBot 的大模型 / Provider 时，怎么取模型、怎么发请求、失败怎么办。**方向相反的一页**是 [`llm-tools.md`](llm-tools.md)（把插件功能注册成工具、让模型调用）。
 > 不在自动注入范围内，需要时用 `read` 打开。
 
 ---
