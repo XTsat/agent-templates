@@ -29,6 +29,7 @@ agent-docs|warn|views 细则|agent-docs/views.md
 agent-docs|warn|metadata 细则|agent-docs/metadata.md
 agent-docs|blocker|目录/架构细则|agent-docs/structure.md
 agent-docs|blocker|代码细则|agent-docs/code.md
+agent-docs|warn|LLM 细则|agent-docs/llm.md
 agent-docs|blocker|检查清单|agent-docs/checklist.md
 #
 # 代码轴（code）：扫派生项目的存量 .py，不看版本号、不豁免「历史遗留」。

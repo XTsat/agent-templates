@@ -15,6 +15,13 @@ from astrbot.api import AstrBotConfig, logger
 # 给 views/ 提供后端接口时再按需引入（写法见 agent-docs/views.md）
 # from astrbot.api.web import error_response, file_response, json_response, stream_response, request
 
+# 需要调用大模型 / Provider 时（完整写法、会话隔离与失败语义见 agent-docs/llm.md）：
+# async def _get_provider(self, umo: str | None = None):
+#     getter = getattr(self.context, "get_using_provider_async", None)   # 新版异步
+#     if callable(getter):
+#         return await (getter(umo=umo) if umo else getter())
+#     return self.context.get_using_provider(umo) if umo else self.context.get_using_provider()  # 旧版同步
+
 PLUGIN_NAME = "{{ plugin_name }}"
 DEFAULT_HELP_TEXT = "{{ plugin_name }} 帮助信息"
 
