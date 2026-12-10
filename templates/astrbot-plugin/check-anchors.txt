@@ -19,6 +19,7 @@ text|warn|提交时机|功能完整做完
 text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 text|warn|views 显示名|页面显示名
 text|blocker|日志来源|日志唯一来源
+text|warn|生图中文字体|生图自带中文字体
 agent-docs|blocker|CHANGELOG 细则|agent-docs/changelog.md
 agent-docs|blocker|README 细则|agent-docs/readme.md
 agent-docs|blocker|提交细则|agent-docs/commit.md
