@@ -11,14 +11,18 @@
 #   tools/check-derived.sh --quiet         # 只输出非最新的
 #   tools/check-derived.sh --no-content    # 跳过正文内容核验，只看版本与代码
 #   tools/check-derived.sh --no-code       # 跳过代码轴扫描（不进派生项目读 .py）
+#   tools/check-derived.sh --no-commit     # 跳过提交轴（不读 git log）
 #
 # 判定原则：模板发版频繁（实测 19 天 11 个版本），派生项目"落后几个 patch"
 # 是常态而非故障。因此按落后档位分级，只有跨 minor/major 才值得关注。
 #
-# 三个互不相关的判定轴：
+# 四个互不相关的判定轴：
 #   ① 版本轴：头部「模板版本」行  vs  上游当前版本  → 落后档位（patch 常态，不告警）
 #   ② 内容轴：锚点清单（templates/<模板>/check-anchors.txt）→ 关键节是否真的存在
 #   ③ 代码轴：模板在锚点清单里声明的 code 类规则 → 派生项目存量 .py 是否照做
+#   ④ 提交轴：最近提交的标题格式与正文是否铺陈。只看最近 COMMIT_N 条（默认 10）——
+#      规范只管当下，历史提交按当时的规范写可能就是对的。关键词粗筛必有误报，
+#      故只提示、不让退出码变红。
 # 必须分开看：版本号是派生项目自报的（正文被重写后照样写得对）；内容在而代码不照做，
 # 是「知道规矩但没执行」——存量历史债正属于这一类，不享受任何豁免。
 # 退出码：0 无问题 / 1 跨 minor/major（传播期外）/ 2 关键锚点缺失或代码违规（任何时期）
@@ -32,6 +36,7 @@ STALE_FILTER=""
 ROOTS=()
 CONTENT_CHECK=1
 CODE_CHECK=1
+COMMIT_CHECK=1
 PROJECT=""
 
 need_val() { [ $# -ge 2 ] || { echo "参数 $1 需要一个值" >&2; exit 2; }; }
@@ -45,6 +50,7 @@ while [ $# -gt 0 ]; do
     --project=*) PROJECT="${arg#--project=}" ;;
     --no-content) CONTENT_CHECK=0 ;;
     --no-code)    CODE_CHECK=0 ;;
+    --no-commit)  COMMIT_CHECK=0 ;;
     --quiet)     QUIET=1 ;;
     -h|--help)   sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          echo "未知参数: $arg" >&2; exit 2 ;;
@@ -250,6 +256,98 @@ code_check() {
   if [ "$n" -gt 0 ]; then CODE_STATE["$proj"]="DEBT"; else CODE_STATE["$proj"]="OK"; fi
 }
 
+# ---- 提交轴：只扫最近提交，历史无价值 ----
+# 提交信息没有任何现有机制在管：实测派生项目 87% 的提交带正文、最长 1662 字，
+# 「问题与证据 / 改法 / 验证」三段式铺陈加上手动折行，正是规范明令禁止的写法。
+# 这里做成 warn 级粗筛——关键词判定必有误报（正经写了取舍理由也可能带命令），
+# 所以只提示、不进退出码，也不影响 --stale 过滤。
+declare -A COMMIT_STATE=()   # proj -> OK / SUSPECT / NA / OFF
+declare -A COMMIT_FOUND=()   # proj -> 明细行（\n 分隔）
+declare -A COMMIT_N=()       # proj -> 可疑提交数
+COMMIT_N="${COMMIT_N:-10}"               # 只看最近几条：规范只管当下，历史提交按当时的规范写可能就是对的
+COMMIT_DAYS="${COMMIT_DAYS:-}"           # 可选的上界（天）；留空 = 不按时间截断
+COMMIT_MIN="${COMMIT_MIN:-3}"            # 单次踩线不报，攒到 3 条才判定「该项目提交习惯有问题」
+
+commit_label() {
+  case "$1" in
+    OK)      echo "✅ 合规" ;;
+    SUSPECT) echo "○ 提交可疑" ;;
+    NA)      echo "· 无 git" ;;
+    OFF)     echo "· 已跳过" ;;
+    *)       echo "·" ;;
+  esac
+}
+
+# 逐条判据（全部来自 templates/*/agent-docs/commit.md）：
+#   ① 标题必须是 Conventional Commits；② 标题宽度 ≤ 72（ASCII 记 1、中文记 2）且 ≤ 28 汉字；
+#   ③ 正文不得写验证过程；④ 正文不得是散文铺陈（非 `- ` 开头且足够长）；⑤ 正文 ≤ 5 条。
+commit_check() {
+  local proj="$1"
+  COMMIT_STATE["$proj"]="OFF"; COMMIT_FOUND["$proj"]=""; COMMIT_N["$proj"]="0"
+  [ "$COMMIT_CHECK" = "1" ] || return
+  [ -d "$proj/.git" ] || { COMMIT_STATE["$proj"]="NA"; return; }
+
+  local out
+  local since=()
+  [ -n "$COMMIT_DAYS" ] && since=(--since="${COMMIT_DAYS} days ago")
+  out="$(git -C "$proj" log --no-merges -n "$COMMIT_N" ${since[@]+"${since[@]}"} \
+          --pretty=format:'%h%x1f%s%x1f%b%x1e' 2>/dev/null \
+        | awk -F'\x1f' -v RS='\x1e' '
+    # 中文按 2 列、ASCII 按 1 列估算显示宽度（规范口径），并数汉字个数
+    function width(s,   i,n,b,asc,han) {
+      n=length(s); asc=0; han=0
+      for (i=1;i<=n;i++) { b=substr(s,i,1); if (b ~ /^[ -~]$/) asc++ }
+      han=int((n-asc)/3); if (han<0) han=0
+      return asc + 2*han
+    }
+    function hanzi(s,   i,n,b,asc) {
+      n=length(s); asc=0
+      for (i=1;i<=n;i++) { b=substr(s,i,1); if (b ~ /^[ -~]$/) asc++ }
+      return int((n-asc)/3)
+    }
+    {
+      h=$1; gsub(/^[[:space:]]+/,"",h); if (h=="") next
+      subj=$2; body=$3
+      why=""
+      if (subj !~ /^(feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert)(\([^)]+\))?!?: /)
+        why = why "标题非 Conventional Commits; "
+      if (width(subj) > 72 || hanzi(subj) > 28)
+        why = why sprintf("标题超长(%d 列/%d 汉字); ", width(subj), hanzi(subj))
+      if (body ~ /(验证|自测|实测)[:：]/ || body ~ /(npm|pnpm|yarn) (run )?(test|build)/ \
+          || body ~ /node --test/ || body ~ /pytest/ || body ~ /[0-9]+\/[0-9]+ (通过|passed)/)
+        why = why "正文写了验证过程; "
+      if (body ~ /(问题与证据|改法)[:：]/)
+        why = why "三段式铺陈; "
+      nl=0; prose=0; prosewidth=0
+      m=split(body, lines, "\n")
+      for (i=1;i<=m;i++) {
+        l=lines[i]; if (l ~ /^[[:space:]]*$/) continue
+        nl++
+        if (l !~ /^[[:space:]]*- / && width(l) > 60) { prose++; if (width(l) > prosewidth) prosewidth=width(l) }
+      }
+      if (prose >= 2 || prosewidth > 100) why = why sprintf("%d 行散文式正文; ", prose > 0 ? prose : 1)
+      if (nl > 5)    why = why sprintf("正文 %d 条(规范 ≤5); ", nl)
+      if (why != "") { sub(/; $/,"",why); printf "%s  |  %s  |  %s\n", h, subj, why }
+    }' 2>/dev/null)"
+
+  if [ -n "$out" ]; then
+    local cnt shown
+    cnt="$(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+    COMMIT_N["$proj"]="$cnt"
+    # 偶发一条不算习惯问题；攒到 COMMIT_MIN 条才列入（明细里始终能看到具体是哪几条）
+    if [ "$cnt" -ge "$COMMIT_MIN" ]; then
+      shown="$(printf '%s\n' "$out" | head -4)"
+      [ "$cnt" -gt 4 ] && shown="${shown}"$'\n'"…另 $((cnt-4)) 条"
+      COMMIT_FOUND["$proj"]="${shown}"$'\n'
+      COMMIT_STATE["$proj"]="SUSPECT"
+    else
+      COMMIT_STATE["$proj"]="OK"
+    fi
+  else
+    COMMIT_STATE["$proj"]="OK"
+  fi
+}
+
 # ---- 清单自检：锚点必须真实存在于模板自己的正文里 ----
 # 否则「清单」会变成第二份真源：改了模板措辞却忘改清单时，
 # 所有派生项目都会被误报缺失，告警可信度立刻归零。只写 stderr，不污染表格。
@@ -402,6 +500,7 @@ for root in "${ROOTS[@]}"; do
     [ "$status" = "NOT_DERIVED" ] && continue
     content_check "$agents" "$tpl"
     code_check "$proj_dir" "$(anchors_file "$tpl")"
+    commit_check "$proj_dir"
     ROWS+=("${proj_dir}|${tpl}|${local_ver}|${status}|${up_ver}|${cnt}")
   done < <(find "$root" -maxdepth "$depth" -name AGENTS.md -type f 2>/dev/null | sort)
 done
@@ -445,6 +544,7 @@ passes() {
 c_total=0; c_current=0; c_patch=0; c_minor=0; c_major=0; c_pre=0; c_ahead=0
 c_cok=0; c_cwarn=0; c_cmiss=0
 c_code_ok=0; c_code_debt=0; c_code_na=0
+c_com_ok=0; c_com_sus=0; c_com_na=0
 for row in "${ROWS[@]}"; do
   IFS='|' read -r proj _ _ st _ _ <<< "$row"
   passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
@@ -459,6 +559,11 @@ for row in "${ROWS[@]}"; do
     DEBT) c_code_debt=$((c_code_debt+1)) ;;
     *)    c_code_na=$((c_code_na+1)) ;;
   esac
+  case "${COMMIT_STATE[$proj]:-}" in
+    OK)      c_com_ok=$((c_com_ok+1)) ;;
+    SUSPECT) c_com_sus=$((c_com_sus+1)) ;;
+    *)       c_com_na=$((c_com_na+1)) ;;
+  esac
   case "$st" in
     CURRENT) c_current=$((c_current+1)) ;;
     patch)   c_patch=$((c_patch+1)) ;;
@@ -472,12 +577,12 @@ done
 if [ "$FORMAT" = "markdown" ]; then
   echo "<!-- 由 tools/check-derived.sh 于 $(date '+%Y-%m-%d %H:%M') 生成，请勿手改 -->"
   echo
-  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 | 代码 |"
-  echo "|---|---|---|---|---|---|---|---|"
+  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 | 代码 | 提交 |"
+  echo "|---|---|---|---|---|---|---|---|---|"
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
     passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
-    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") | $(code_label "${CODE_STATE[$proj]:-}") |"
+    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") | $(code_label "${CODE_STATE[$proj]:-}") | $(commit_label "${COMMIT_STATE[$proj]:-}") |"
   done
 elif [ "$FORMAT" = "detail" ]; then
   for row in "${ROWS[@]}"; do
@@ -497,6 +602,10 @@ elif [ "$FORMAT" = "detail" ]; then
     if [ -n "${CODE_DEBT[$proj]:-}" ]; then
       printf '%s' "${CODE_DEBT[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ❗代码违规：$l"; done
     fi
+    echo "   提交：$(commit_label "${COMMIT_STATE[$proj]:-}")$([ "${COMMIT_STATE[$proj]:-}" = "SUSPECT" ] && echo "（最近 ${COMMIT_N} 条提交中 ${COMMIT_N[$proj]} 条踩线）")"
+    if [ -n "${COMMIT_FOUND[$proj]:-}" ]; then
+      printf '%s' "${COMMIT_FOUND[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ○ 可疑：$l"; done
+    fi
     if [ -n "${STRUCT[$proj]:-}" ]; then
       echo "   结构：章节标题缺 ${STRUCT[$proj]}（仅提示；缺失较多时疑似重写，请确认关键节未被丢弃）"
     fi
@@ -506,13 +615,13 @@ elif [ "$FORMAT" = "detail" ]; then
     echo
   done
 else
-  printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容" "代码"
-  printf '%.0s─' {1..124}; echo
+  printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容" "代码" "提交"
+  printf '%.0s─' {1..138}; echo
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
     passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
-    printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %s\n" \
-      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")" "$(code_label "${CODE_STATE[$proj]:-}")"
+    printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %s\n" \
+      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")" "$(code_label "${CODE_STATE[$proj]:-}")" "$(commit_label "${COMMIT_STATE[$proj]:-}")"
   done
 fi
 
@@ -523,6 +632,9 @@ if [ "$CONTENT_CHECK" = "1" ]; then
 fi
 if [ "$CODE_CHECK" = "1" ]; then
   echo "代码核验：合规 ${c_code_ok} · ❗存量违规 ${c_code_debt} · 无规则 ${c_code_na}"
+fi
+if [ "$COMMIT_CHECK" = "1" ]; then
+  echo "提交核验：合规 ${c_com_ok} · ○ 可疑 ${c_com_sus} · 无 git ${c_com_na}（只看最近 ${COMMIT_N} 条提交；踩线 ≥${COMMIT_MIN} 条才列入）"
 fi
 
 # ---- 内容缺失明细（与「落后版本」分开列，两者含义不同）----
@@ -554,6 +666,23 @@ if [ "$c_code_debt" -gt 0 ] && [ "$FORMAT" != "detail" ]; then
   echo '   修法：全仓 .py 统一 from astrbot.api import logger；把 import logging /'
   echo '         logging.getLogger(...) / loguru 全部换掉，不要留「SDK 缺失时退回标准库」的降级分支；'
   echo '         改完重跑本脚本，代码栏变 ✅ 才算迁移完成。'
+fi
+
+# ---- 提交信息可疑明细（warn 级：粗筛必误报，只提示，不影响退出码）----
+if [ "$COMMIT_CHECK" = "1" ] && [ "$c_com_sus" -gt 0 ] && [ "$FORMAT" != "detail" ]; then
+  echo
+  echo "○ 提交信息可疑（${c_com_sus} 个项目）——只看最近 ${COMMIT_N} 条提交，命中即提示、不作判定："
+  for row in "${ROWS[@]}"; do
+    IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
+    [ "${COMMIT_STATE[$proj]:-}" = "SUSPECT" ] || continue
+    passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
+    echo "   $(basename "$proj")  →  ${COMMIT_N[$proj]} 条"
+    while IFS= read -r l; do
+      [ -n "$l" ] && echo "      $l"
+    done <<< "${COMMIT_FOUND[$proj]:-}"
+  done
+  echo '   修法：正文只留「为什么这么改」一句，验证命令与结果、证据推演、影响面盘点移到 PR 描述；'
+  echo '         标题按 Conventional Commits 写、宽度 ≤72 列。用 COMMIT_N=<条数> 调整扫描范围。'
 fi
 
 # ---- 传播期：上游刚发版时，派生项目来不及跟进是正常的 ----

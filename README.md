@@ -81,7 +81,7 @@ agent-templates/
 │   ├── git.md                   #   提交信息每个字段该写什么、何时主动展示提交方案
 │   └── workflow.md              #   把模板用到新项目、往派生项目复制
 ├── tools/
-│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 agent-docs）+ 代码轴（存量日志）
+│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 agent-docs）+ 代码轴（存量日志）+ 提交轴（最近 10 条提交的标题与正文）
 │   └── sync-check.sh            # 单个派生项目一条命令拿差异（= --project）
 ├── LICENSE
 ├── templates/

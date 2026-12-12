@@ -6,6 +6,7 @@
 #   tools/sync-check.sh .                      # 当前目录（在派生项目里就地跑）
 #   tools/sync-check.sh ~/x --no-content       # 只看版本与代码（其余参数原样透传给 check-derived.sh）
 #   tools/sync-check.sh ~/x --no-code          # 跳过代码轴（存量日志）扫描
+#   tools/sync-check.sh ~/x --no-commit        # 跳过提交轴（不读 git log）
 #
 # 与 check-derived.sh 的关系：本脚本只是它的 --project 模式入口，
 # 检测逻辑只有一份，避免两个脚本各写一套判定而互相漂移。
