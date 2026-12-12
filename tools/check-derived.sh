@@ -12,6 +12,7 @@
 #   tools/check-derived.sh --no-content    # 跳过正文内容核验，只看版本与代码
 #   tools/check-derived.sh --no-code       # 跳过代码轴扫描（不进派生项目读 .py）
 #   tools/check-derived.sh --no-commit     # 跳过提交轴（不读 git log）
+#   tools/check-derived.sh --no-style      # 跳过写法轴（不跑 tools/scan-style.py）
 #
 # 判定原则：模板发版频繁（实测 19 天 11 个版本），派生项目"落后几个 patch"
 # 是常态而非故障。因此按落后档位分级，只有跨 minor/major 才值得关注。
@@ -23,6 +24,9 @@
 #   ④ 提交轴：最近提交的标题格式与正文是否铺陈。只看最近 COMMIT_N 条（默认 10）——
 #      规范只管当下，历史提交按当时的规范写可能就是对的。关键词粗筛必有误报，
 #      故只提示、不让退出码变红。
+#   ⑤ 写法轴：配置 hint 是否偏长/写成多段、注释是否折行超长/成块。
+#      hint **全量扫**（对外展示的当前状态），注释只扫最近 COMMIT_N 条提交新增的行
+#      （老代码里成片 docstring 会把信号淹掉）。提示级——「这条 hint 是否都必要」机器判不了。
 # 必须分开看：版本号是派生项目自报的（正文被重写后照样写得对）；内容在而代码不照做，
 # 是「知道规矩但没执行」——存量历史债正属于这一类，不享受任何豁免。
 # 退出码：0 无问题 / 1 跨 minor/major（传播期外）/ 2 关键锚点缺失或代码违规（任何时期）
@@ -37,6 +41,7 @@ ROOTS=()
 CONTENT_CHECK=1
 CODE_CHECK=1
 COMMIT_CHECK=1
+STYLE_CHECK=1
 PROJECT=""
 
 need_val() { [ $# -ge 2 ] || { echo "参数 $1 需要一个值" >&2; exit 2; }; }
@@ -51,6 +56,7 @@ while [ $# -gt 0 ]; do
     --no-content) CONTENT_CHECK=0 ;;
     --no-code)    CODE_CHECK=0 ;;
     --no-commit)  COMMIT_CHECK=0 ;;
+    --no-style)   STYLE_CHECK=0 ;;
     --quiet)     QUIET=1 ;;
     -h|--help)   sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          echo "未知参数: $arg" >&2; exit 2 ;;
@@ -348,6 +354,75 @@ commit_check() {
   fi
 }
 
+# ---- 写法轴：hint 与注释（只看最近提交新增的行）----
+# 「这条 hint 是否都必要」「这段注释是不是把一句废话拆成三行」最终只能人判断，
+# 机器只报机械可判的信号，因此和提交轴一样只提示、不进退出码。
+# 与代码轴的区别：代码轴扫全仓存量（存量不豁免，那是要还的债）；
+# 写法轴是刚写进规范的新约定，只看最近改动，不与历史存量纠缠。
+declare -A STYLE_STATE=()   # proj -> OK / SUSPECT / NA / OFF
+declare -A STYLE_FOUND=()   # proj -> 明细行（\n 分隔）
+declare -A STYLE_HN=()      # proj -> hint 命中数
+declare -A STYLE_CN=()      # proj -> 注释命中数
+STYLE_HINT_MIN="${STYLE_HINT_MIN:-1}"   # hint 命中几条才列入
+STYLE_COMM_MIN="${STYLE_COMM_MIN:-3}"   # 注释命中几处才列入
+STYLE_SHOW="${STYLE_SHOW:-6}"            # 每个项目列几条明细；0 = 全列（交给 agent 复审时用）
+
+style_label() {
+  local st="$1" h="${2:-0}" c="${3:-0}" parts=""
+  case "$st" in
+    OK)      echo "✅ 合规" ;;
+    SUSPECT) [ "$h" -gt 0 ] && parts="hint ${h} 项"
+             [ "$c" -gt 0 ] && parts="${parts:+${parts} · }注释 ${c} 处"
+             echo "○ ${parts}" ;;
+    NA)      echo "· 无 git" ;;
+    OFF)     echo "· 已跳过" ;;
+    *)       echo "·" ;;
+  esac
+}
+
+# 最近 N 条提交的「新增行范围」：file:起-止,...;file:…
+# 只取新增行，是为了让判据跟上规范而不是审判历史——老代码里成片的 docstring 不在射程内。
+added_ranges() {
+  local proj="$1" base
+  base="$(git -C "$proj" rev-list -n 1 "HEAD~${COMMIT_N}" 2>/dev/null)"
+  [ -z "$base" ] && base="$(git -C "$proj" rev-list --max-parents=0 HEAD 2>/dev/null | head -1)"
+  [ -z "$base" ] && return 1
+  git -C "$proj" diff -U0 "$base" HEAD 2>/dev/null | awk '
+    /^\+\+\+ b\//{f=substr($0,7)}
+    /^@@ /{split($3,a,","); s=substr(a[1],2); c=(a[2]==""?1:a[2]);
+           if (c>0) printf "%s%s:%s-%s", (n++?";":""), f, s, s+c-1}
+    END{print ""}'
+}
+
+style_check() {
+  local proj="$1"
+  STYLE_STATE["$proj"]="OFF"; STYLE_FOUND["$proj"]=""; STYLE_HN["$proj"]="0"; STYLE_CN["$proj"]="0"
+  [ "$STYLE_CHECK" = "1" ] || return
+  [ -d "$proj/.git" ] || { STYLE_STATE["$proj"]="NA"; return; }
+  [ -f "$UPSTREAM/tools/scan-style.py" ] || { STYLE_STATE["$proj"]="NA"; return; }
+  command -v python3 >/dev/null 2>&1 || { STYLE_STATE["$proj"]="NA"; return; }
+
+  local rf out hn cn
+  # 新增行范围只用来限定「注释」；hint 全量扫——它是对外展示的当前状态，
+  # 半年前写的长 hint 今天还在用户眼前，跟改没改过无关。
+  rf="$(mktemp)"
+  added_ranges "$proj" > "$rf" 2>/dev/null   # 为空也算数：说明注释部分没东西可看
+  out="$(SCAN_RANGES_FILE="$rf" python3 "$UPSTREAM/tools/scan-style.py" "$proj" 2>/dev/null)"
+  rm -f "$rf"
+  [ -n "$out" ] || { STYLE_STATE["$proj"]="OK"; return; }
+
+  hn="$(printf '%s\n' "$out" | grep -c '^HINT' || true)"
+  cn="$(printf '%s\n' "$out" | grep -c '^COMM' || true)"
+  STYLE_HN["$proj"]="${hn:-0}"; STYLE_CN["$proj"]="${cn:-0}"
+  if [ "${hn:-0}" -ge "$STYLE_HINT_MIN" ] || [ "${cn:-0}" -ge "$STYLE_COMM_MIN" ]; then
+    STYLE_FOUND["$proj"]="$(printf '%s\n' "$out" | sed 's/^HINT|/hint /; s/^COMM|//' \
+      | { if [ "$STYLE_SHOW" -gt 0 ]; then head -"$STYLE_SHOW"; else cat; fi; })"$'\n'
+    STYLE_STATE["$proj"]="SUSPECT"
+  else
+    STYLE_STATE["$proj"]="OK"
+  fi
+}
+
 # ---- 清单自检：锚点必须真实存在于模板自己的正文里 ----
 # 否则「清单」会变成第二份真源：改了模板措辞却忘改清单时，
 # 所有派生项目都会被误报缺失，告警可信度立刻归零。只写 stderr，不污染表格。
@@ -501,6 +576,7 @@ for root in "${ROOTS[@]}"; do
     content_check "$agents" "$tpl"
     code_check "$proj_dir" "$(anchors_file "$tpl")"
     commit_check "$proj_dir"
+    style_check "$proj_dir"
     ROWS+=("${proj_dir}|${tpl}|${local_ver}|${status}|${up_ver}|${cnt}")
   done < <(find "$root" -maxdepth "$depth" -name AGENTS.md -type f 2>/dev/null | sort)
 done
@@ -545,6 +621,7 @@ c_total=0; c_current=0; c_patch=0; c_minor=0; c_major=0; c_pre=0; c_ahead=0
 c_cok=0; c_cwarn=0; c_cmiss=0
 c_code_ok=0; c_code_debt=0; c_code_na=0
 c_com_ok=0; c_com_sus=0; c_com_na=0
+c_sty_ok=0; c_sty_sus=0; c_sty_na=0
 for row in "${ROWS[@]}"; do
   IFS='|' read -r proj _ _ st _ _ <<< "$row"
   passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
@@ -564,6 +641,11 @@ for row in "${ROWS[@]}"; do
     SUSPECT) c_com_sus=$((c_com_sus+1)) ;;
     *)       c_com_na=$((c_com_na+1)) ;;
   esac
+  case "${STYLE_STATE[$proj]:-}" in
+    OK)      c_sty_ok=$((c_sty_ok+1)) ;;
+    SUSPECT) c_sty_sus=$((c_sty_sus+1)) ;;
+    *)       c_sty_na=$((c_sty_na+1)) ;;
+  esac
   case "$st" in
     CURRENT) c_current=$((c_current+1)) ;;
     patch)   c_patch=$((c_patch+1)) ;;
@@ -577,12 +659,12 @@ done
 if [ "$FORMAT" = "markdown" ]; then
   echo "<!-- 由 tools/check-derived.sh 于 $(date '+%Y-%m-%d %H:%M') 生成，请勿手改 -->"
   echo
-  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 | 代码 | 提交 |"
-  echo "|---|---|---|---|---|---|---|---|---|"
+  echo "| 派生项目 | 模板 | 本地 | 上游 | 差几版 | 版本 | 内容 | 代码 | 提交 | 写法 |"
+  echo "|---|---|---|---|---|---|---|---|---|---|"
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
     passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
-    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") | $(code_label "${CODE_STATE[$proj]:-}") | $(commit_label "${COMMIT_STATE[$proj]:-}") |"
+    echo "| \`$(basename "$proj")\` | ${tpl} | ${local_ver} | ${up_ver} | ${cnt} | $(label_of "$st") | $(content_label "${CONTENT[$proj]:-}") | $(code_label "${CODE_STATE[$proj]:-}") | $(commit_label "${COMMIT_STATE[$proj]:-}") | $(style_label "${STYLE_STATE[$proj]:-}" "${STYLE_HN[$proj]:-0}" "${STYLE_CN[$proj]:-0}") |"
   done
 elif [ "$FORMAT" = "detail" ]; then
   for row in "${ROWS[@]}"; do
@@ -606,6 +688,10 @@ elif [ "$FORMAT" = "detail" ]; then
     if [ -n "${COMMIT_FOUND[$proj]:-}" ]; then
       printf '%s' "${COMMIT_FOUND[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ○ 可疑：$l"; done
     fi
+    echo "   写法：$(style_label "${STYLE_STATE[$proj]:-}" "${STYLE_HN[$proj]:-0}" "${STYLE_CN[$proj]:-0}")（hint 全量 / 注释只看新增行）"
+    if [ -n "${STYLE_FOUND[$proj]:-}" ]; then
+      printf '%s' "${STYLE_FOUND[$proj]}" | while IFS= read -r l; do [ -n "$l" ] && echo "     ○ $l"; done
+    fi
     if [ -n "${STRUCT[$proj]:-}" ]; then
       echo "   结构：章节标题缺 ${STRUCT[$proj]}（仅提示；缺失较多时疑似重写，请确认关键节未被丢弃）"
     fi
@@ -615,13 +701,13 @@ elif [ "$FORMAT" = "detail" ]; then
     echo
   done
 else
-  printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容" "代码" "提交"
-  printf '%.0s─' {1..138}; echo
+  printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %-14s %s\n" "派生项目" "模板" "本地" "上游" "差几版" "版本" "内容" "代码" "提交" "写法"
+  printf '%.0s─' {1..152}; echo
   for row in "${ROWS[@]}"; do
     IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
     passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
-    printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %s\n" \
-      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")" "$(code_label "${CODE_STATE[$proj]:-}")" "$(commit_label "${COMMIT_STATE[$proj]:-}")"
+    printf "%-36s %-16s %-8s %-8s %-5s %-14s %-14s %-14s %-14s %s\n" \
+      "$(basename "$proj")" "$tpl" "$local_ver" "$up_ver" "$cnt" "$(label_of "$st")" "$(content_label "${CONTENT[$proj]:-}")" "$(code_label "${CODE_STATE[$proj]:-}")" "$(commit_label "${COMMIT_STATE[$proj]:-}")" "$(style_label "${STYLE_STATE[$proj]:-}" "${STYLE_HN[$proj]:-0}" "${STYLE_CN[$proj]:-0}")"
   done
 fi
 
@@ -635,6 +721,9 @@ if [ "$CODE_CHECK" = "1" ]; then
 fi
 if [ "$COMMIT_CHECK" = "1" ]; then
   echo "提交核验：合规 ${c_com_ok} · ○ 可疑 ${c_com_sus} · 无 git ${c_com_na}（只看最近 ${COMMIT_N} 条提交；踩线 ≥${COMMIT_MIN} 条才列入）"
+fi
+if [ "$STYLE_CHECK" = "1" ]; then
+  echo "写法核验：合规 ${c_sty_ok} · ○ 可疑 ${c_sty_sus} · 无 git ${c_sty_na}（hint 全量；注释只看最近 ${COMMIT_N} 条提交新增的行）"
 fi
 
 # ---- 内容缺失明细（与「落后版本」分开列，两者含义不同）----
@@ -683,6 +772,25 @@ if [ "$COMMIT_CHECK" = "1" ] && [ "$c_com_sus" -gt 0 ] && [ "$FORMAT" != "detail
   done
   echo '   修法：正文只留「为什么这么改」一句，验证命令与结果、证据推演、影响面盘点移到 PR 描述；'
   echo '         标题按 Conventional Commits 写、宽度 ≤72 列。用 COMMIT_N=<条数> 调整扫描范围。'
+fi
+
+# ---- 写法可疑明细（warn 级：只看最近提交新增的行，老代码不翻旧账）----
+if [ "$STYLE_CHECK" = "1" ] && [ "$c_sty_sus" -gt 0 ] && [ "$FORMAT" != "detail" ]; then
+  echo
+  echo "○ 写法可疑（${c_sty_sus} 个项目）——hint 全量、注释只看最近 ${COMMIT_N} 条提交新增的行，命中即提示、不作判定："
+  for row in "${ROWS[@]}"; do
+    IFS='|' read -r proj tpl local_ver st up_ver cnt <<< "$row"
+    [ "${STYLE_STATE[$proj]:-}" = "SUSPECT" ] || continue
+    passes "$st" "${CONTENT[$proj]:-}" "${CODE_STATE[$proj]:-}" || continue
+    echo "   $(basename "$proj")  →  $(style_label SUSPECT "${STYLE_HN[$proj]:-0}" "${STYLE_CN[$proj]:-0}" | sed 's/^○ //')"
+    while IFS= read -r l; do
+      [ -n "$l" ] && echo "      $l"
+    done <<< "${STYLE_FOUND[$proj]:-}"
+  done
+  echo '   判据：hint 只写填对值必须知道的事（偏长/多段时自查是否都必要），注释不按列宽折行、'
+  echo '         docstring 正文 ≤3 行（不含 Args/Returns）、连续行内注释 ≤4 行。'
+  echo '         阈值可调：HINT_WARN=200 DOCSTRING_PROSE_MAX=3 COMMENT_BLOCK_MAX=4；--no-style 跳过本轴。'
+  echo '         以上只是候选：是否保留由 agent 复审（STYLE_SHOW=0 拿全量明细；第三方目录写 .scan-ignore 排除）。'
 fi
 
 # ---- 传播期：上游刚发版时，派生项目来不及跟进是正常的 ----

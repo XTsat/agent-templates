@@ -51,7 +51,7 @@ templates/<项目类型>/
 | 判断该递增哪个模板版本、递增哪一档（patch/minor/major） | [`docs/templates-writing.md`](docs/templates-writing.md) → 「模板版本」条 |
 | 写提交信息（type 怎么选、scope 取什么、正文要不要写、footer 放什么） | [`docs/git.md`](docs/git.md) |
 | 把模板用到新项目、往派生项目复制 | [`docs/workflow.md`](docs/workflow.md) |
-| 查派生项目版本差距、内容是否被重写、存量代码是否合规（日志）、提交信息是否合规、要不要跟进 | 跑 `tools/check-derived.sh` / 单个项目跑 `tools/sync-check.sh <路径>`（见 [`docs/workflow.md`](docs/workflow.md) 四） |
+| 查派生项目版本差距、内容是否被重写、存量代码是否合规（日志）、提交信息与写法是否合规、要不要跟进 | 跑 `tools/check-derived.sh` / 单个项目跑 `tools/sync-check.sh <路径>`；五个判定轴的口径、传播期与退出码见 [`docs/derived-check.md`](docs/derived-check.md) |
 
 **规则冲突时：本文件的硬规则（第 4 节）优先于 `docs/` 下的任何说明。**
 

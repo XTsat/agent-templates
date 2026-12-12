@@ -79,9 +79,11 @@ agent-templates/
 ├── docs/                        # 细则页（不在自动注入范围内，需要时用 read 打开）
 │   ├── templates.md             #   模板正文怎么写（章节要求、编写规范）
 │   ├── git.md                   #   提交信息每个字段该写什么、何时主动展示提交方案
-│   └── workflow.md              #   把模板用到新项目、往派生项目复制
+│   ├── workflow.md              #   把模板用到新项目、往派生项目复制
+│   └── derived-check.md         #   派生项目巡检：五个判定轴的口径、传播期与退出码
 ├── tools/
-│   ├── check-derived.sh         # 扫描本机派生项目：版本轴 + 内容轴（锚点/悬挂 agent-docs）+ 代码轴（存量日志）+ 提交轴（最近 10 条提交的标题与正文）
+│   ├── check-derived.sh         # 扫描本机派生项目：版本/内容/代码/提交/写法五轴
+│   ├── scan-style.py            # 写法轴：hint 是否偏长多段、注释是否折行成块（只查最近新增行）
 │   └── sync-check.sh            # 单个派生项目一条命令拿差异（= --project）
 ├── LICENSE
 ├── templates/
