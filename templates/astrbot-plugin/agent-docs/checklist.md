@@ -11,7 +11,7 @@
 - [ ] 注释：只写 non-obvious reason，无残留中间状态、无被注释掉的旧代码；不按列宽硬折整句、docstring 整块 ≤ 8 行（见 [`code.md`](code.md)）
 - [ ] 日志：来源只有 `astrbot.api` 的 logger（无 `import logging` / `logging.getLogger` / 第三方日志库），带 `[{PLUGIN_NAME}]` 前缀，异常分类记录，无空 catch；存量文件同样算——跑 `tools/sync-check.sh <项目路径>` 的「代码」栏须为 ✅
 - [ ] README：涉及用户可见变更时已同步，且面向用户书写
-- [ ] 配置：新增配置项已按扁平 `{key: {...}}` 写进 `_conf_schema.json` 并同步代码读写
+- [ ] 配置：新增配置项已按扁平 `{key: {...}}` 写进 `_conf_schema.json` 并同步代码读写；`hint` 只留填对值必须知道的部分（占位符等该留的要留全），原理与依据已删（见 [`config.md`](config.md)）
 - [ ] 持久化：用户数据写在插件数据目录（`StarTools.get_data_dir()`），没有写进插件自身目录（更新/重装会覆盖）
 - [ ] 验证：`python -c "import main"` 无语法错误（或 ruff 格式通过）；项目已有测试则跑到全绿，**本次未新增测试**（除非用户要求）
 
