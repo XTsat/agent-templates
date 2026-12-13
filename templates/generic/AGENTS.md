@@ -6,9 +6,10 @@
 >
 > 文档中的 `{{ 占位 }}` 由 **agent 进入项目后第一件事填写**：本文件填项目定位与类型，`agent-docs/code.md` 填技术栈与命令，`agent-docs/structure.md` 填文件清单与分层约定。
 >
-> **模板版本**：v0.4.3（2026-12-12） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.4.4（2026-12-14） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/generic/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
 > 用户说「更新 AGENTS」时：拉取来源模板最新版 → 跑上游 `tools/sync-check.sh <本项目路径>` 拿缺失清单（版本号一致 ≠ 正文齐全，核对同目录 `check-anchors.txt`）→ 与本地逐节比对（**含 `agent-docs/` 各细则页**）→ 合并（保留本项目已回填的技术栈、目录结构与项目特有约定，**禁止把已填内容改回 `{{ 占位 }}`**）→ 展示 diff 与改动清单，等用户确认后落盘，并把头部「模板版本」改到合并到的版本。**`agent-docs/` 必须整个带走**——缺页 = 那一类规则静默失效。**禁止整文件覆盖**。
+> **版本自检（工作时顺手做，别打扰）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/generic/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），与本文件同格式行比较（忽略括号日期）。**只要上游版本比本文件新（major/minor/patch 任一更高）**，就在本轮回复末尾加一句提醒（`generic 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`）；已最新、或取不到（离线/无网/404）一律静默跳过，**不得因此中断任务，也不得自动改文件或提交**。
 
 ---
 

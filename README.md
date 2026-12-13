@@ -1,8 +1,8 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.6-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
-[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.3-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
-[![generic](https://img.shields.io/badge/generic-v0.4.3-blue?style=flat-square)](templates/generic/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.7-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.4-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
+[![generic](https://img.shields.io/badge/generic-v0.4.4-blue?style=flat-square)](templates/generic/AGENTS.md)
 
 > 一套**可直接被 AI 编码代理（agent）自动读取并遵循**的项目规范模板仓库。
 > 每个模板目录都是**自包含**的：agent 只需读取对应模板的 `AGENTS.md`，即可一次性学会该类项目的全部约定（架构、代码规范、文档维护、提交流程）。
@@ -29,13 +29,13 @@
 
 | 你的新项目是… | 使用模板 | 说明 |
 |---|---|---|
-| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（13 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名）、WebUI 视图（`views/` + bridge + 配色）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议 |
-| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `docs/`（7 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议 |
-| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `docs/` 7 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议 |
+| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（13 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名）、WebUI 视图（`views/` + bridge + 配色）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议、工作时版本自检并提醒更新 |
+| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `docs/`（7 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
+| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `docs/` 7 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
 
 > 判定顺序：项目名含 `astrbot_plugin_` 前缀 → 用 `astrbot-plugin`；Next.js + TypeScript → 用 `nextjs-webapp`；其余类型一律用 `generic`。
 > 版本号约定（全模板统一）：**只在准备发布时递增**——日常每个功能/修复各自独立提交、不带版本号变更，一次发版汇总多个提交后合并到指定版本时才确认版本号，避免版本号随提交次数突进。发版时先改**唯一版本源文件**（`astrbot-plugin` → `metadata.yaml`；`nextjs-webapp` → `package.json`；`generic` → `{{ 版本号文件 }}`），再把 README 徽章、正文版本字样、i18n 文案等**辅助位置同步到同一个版本号**（辅助位置不决定版本号，但发版不能落下）。
-> 模板版本约定：每个模板另有一个**独立维护的模板版本**，写在该模板 `AGENTS.md` 头部一行（`> **模板版本**：vX.Y.Z（YYYY-MM-DD）`），三个模板各自编号、互不牵扯；改动涉及模板内容时推送前递增，只改本仓库自身文件（根 `README.md` / 根 `AGENTS.md` / `skills/`）不递增。派生项目通过比对自己 `AGENTS.md` 顶部的这一行判断是否需要更新，规则细则见 [`docs/templates-writing.md`](docs/templates-writing.md) 的「模板版本」条。本 README 标题下的三枚版本徽章是模板版本的**辅助展示位**（不决定版本号）：递增哪个模板的版本，就同步把对应徽章改成新号，首页不得留旧号。
+> 模板版本约定：每个模板另有一个**独立维护的模板版本**，写在该模板 `AGENTS.md` 头部一行（`> **模板版本**：vX.Y.Z（YYYY-MM-DD）`），三个模板各自编号、互不牵扯；改动涉及模板内容时推送前递增，只改本仓库自身文件（根 `README.md` / 根 `AGENTS.md` / `skills/`）不递增。派生项目通过比对自己 `AGENTS.md` 顶部的这一行判断是否需要更新，规则细则见 [`docs/templates-writing.md`](docs/templates-writing.md) 的「模板版本」条。派生项目里的模型也会**自检**这一行：本会话首次写文件或提交前比对上游同名模板，只要上游版本比本文件新（任意 major/minor/patch 更高）时，在回复末尾提醒「更新 AGENTS」，离线静默跳过、不阻塞任务。本 README 标题下的三枚版本徽章是模板版本的**辅助展示位**（不决定版本号）：递增哪个模板的版本，就同步把对应徽章改成新号，首页不得留旧号。
 
 ---
 
