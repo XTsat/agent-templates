@@ -29,6 +29,8 @@
 html,
 body {
   margin: 0;
+  /* 滚动条一出现就占宽度，整页会横向跳一下；固定预留位置（多 tab 切换时同样靠这一条） */
+  scrollbar-gutter: stable;
   background: var(--bg);
   color: var(--fg);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
