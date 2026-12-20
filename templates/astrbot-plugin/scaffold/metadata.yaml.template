@@ -17,3 +17,5 @@ tags:                                      # 可选：搜索关键词——全�
   - 关键词3
   - 关键词4
 # category: utility                        # 可选：市场分类，单一 ID（不是列表、不写中文名）。按主要用途选一个：utility/ai_context/entertainment/game/media/productivity/integration/platform_adapter/provider_adapter/other；填市场没定义的 ID 会静默未分类。细则见 agent-docs/metadata.md
+# dependencies:                            # 可选：依赖其他 AstrBot 插件（4.30.4 起才读取）。只写少了它就不能工作的提供方；可降级的能力别写。键是小写 author/name，值是带引号的 PEP 440 范围
+#   team-alpha/image-tools: ">=1.2,<2"

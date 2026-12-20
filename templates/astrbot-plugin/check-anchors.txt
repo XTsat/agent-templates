@@ -24,6 +24,7 @@ text|warn|视图徽章|视图本身不放状态徽章
 text|warn|视图标题写法|插件名或它的短变体
 text|blocker|日志来源|日志唯一来源
 text|warn|生图中文字体|生图自带中文字体
+text|warn|插件间服务|插件间调用
 agent-docs|blocker|CHANGELOG 细则|agent-docs/changelog.md
 agent-docs|blocker|README 细则|agent-docs/readme.md
 agent-docs|blocker|提交细则|agent-docs/commit.md
@@ -37,6 +38,7 @@ agent-docs|blocker|目录/架构细则|agent-docs/structure.md
 agent-docs|blocker|代码细则|agent-docs/code.md
 agent-docs|warn|LLM 细则|agent-docs/llm.md
 agent-docs|warn|LLM 工具细则|agent-docs/llm-tools.md
+agent-docs|warn|插件间服务细则|agent-docs/plugin-services.md
 agent-docs|blocker|检查清单|agent-docs/checklist.md
 #
 # 代码轴（code）：扫派生项目的存量 .py，不看版本号、不豁免「历史遗留」。
