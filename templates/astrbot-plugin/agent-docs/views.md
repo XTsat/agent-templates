@@ -29,13 +29,13 @@
 
   要挂工作台再加 `target: chat_workbench_with_launcher`。
 - 前端**零构建**：原生 ES module + 自己的 CSS，不引入打包器、npm 依赖与第三方 UI 框架。
-- **`views/` 与 `pages/` 同时存在时只认 `views/`**：把旧页面从 `pages/` 迁到 `views/` 时整目录搬过去，别两处各留一份（另一份会静默不显示）。
+- **`views/` 与 `pages/` 同时存在时只认 `views/`**：把旧页面从 `pages/` 迁到 `views/` 时整目录搬过去，别两处各留一份。
 
 ### 通信只走 bridge
 - 页面拿到的是 `window.AstrBotPluginView`（别名 `AstrBotPluginPage`），可用：`ready()`、`getContext()`、`getLocale()`、`getI18n()`、`t(key, fallback)`、`onContext(handler)`、`apiGet(ep, params)`、`apiPost(ep, body)`、`upload(ep, file)`（字段名固定 `file`）、`download(ep, params, filename)`、`subscribeSSE(ep, handlers, params)`、`unsubscribeSSE(id)`。
 - **禁止裸 `fetch` / `new EventSource`**：视图跑在沙箱 iframe 里，拿不到 Dashboard 会话与 token，`EventSource` 也带不了鉴权头（必然 401）。
-- **bridge 何时就绪（机制）**：AstrBot 把 SDK 的 `<script>` 注在 `</body>` 之前，也就是**晚于页面里所有内联/同步脚本、早于外部 `type="module"` 脚本**（module 默认 defer）。所以：常规写法用外部 module 脚本；页面首屏就得用 bridge 时，在 `<head>` 里显式写 `<script src="/api/plugin/page/bridge-sdk.js"></script>`（不必自己加 query，服务端会改写）。**别在内联脚本里同步读 `window.AstrBotPluginView`**，那一刻它还不存在。
-- **取不到 bridge 要有兜底**：不要直接 `window.AstrBotPluginView.apiGet(...)`（undefined 会抛裸错）。用 `window.AstrBotPluginView ?? window.AstrBotPluginPage` 取，取不到时：短轮询等一会儿（例如 20 次 × 100ms）或直接抛一句中文提示「请从 AstrBot 插件详情页打开本视图」，让用户知道是入口不对而不是插件坏了。
+- **bridge 何时就绪（机制）**：AstrBot 把 SDK 的 `<script>` 注在 `</body>` 之前，也就是**晚于页面里所有内联/同步脚本、早于外部 `type="module"` 脚本**（module 默认 defer）。所以：常规写法用外部 module 脚本；页面首屏就得用 bridge 时，在 `<head>` 里显式写 `<script src="/api/plugin/page/bridge-sdk.js"></script>`。**别在内联脚本里同步读 `window.AstrBotPluginView`**，那一刻它还不存在。
+- **取不到 bridge 要有兜底**：不要直接 `window.AstrBotPluginView.apiGet(...)`（undefined 会抛裸错）。用 `window.AstrBotPluginView ?? window.AstrBotPluginPage` 取，取不到时：短轮询等一会儿（例如 20 次 × 100ms）或直接抛一句中文提示「请从 AstrBot 插件详情页打开本视图」。
 - 初始化先 `await bridge.ready()` 再渲染；语言/主题变化用 `onContext()` 重新渲染，并在 `beforeunload` 里取消监听与 `unsubscribeSSE`。
 
 ### 后端接口
@@ -51,19 +51,20 @@
 
 - **没有 `allow-same-origin`** → 页面是不透明源：`localStorage` / `sessionStorage` / `indexedDB` / `document.cookie` 一律不可用（直接抛错）。页面状态只能放内存或后端；刷新即丢。
 - **没有 `allow-popups`** → `window.open()`、`<a target="_blank">` 一律被拦。别设计「新标签页打开」：要在别处使用的链接就复制文本、要走下载就用 `bridge.download()`。
-- **不要拿嵌套 `<iframe>` 当主界面**：外层已是受限沙箱，内嵌页面继承同样的限制（无 cookie、无弹窗、无存储），目标站还可能用 `X-Frame-Options: DENY` / `frame-ancestors` 直接拒载；需要外部页面时让用户自己开浏览器，或把那个能力做成插件后端接口。
+- **不要拿嵌套 `<iframe>` 当主界面**：外层已是受限沙箱，内嵌页面继承同样的限制，目标站还可能用 `X-Frame-Options: DENY` / `frame-ancestors` 直接拒载；需要外部页面时让用户自己开浏览器，或把那个能力做成插件后端接口。
 - **不能访问父窗口 DOM / Dashboard 存储**（跨源，`window.parent.*` 会直接抛错，父页面只能经 bridge 与你通信）；`object-src 'none'` 表示别用 `<object>`/`<embed>`，`base-uri 'self'` 表示别用 `<base>` 指外部。
 - 页面内容 URL 由 Dashboard 下发（带一次性路径令牌），**不要手动拼内容 URL、不要自己加 `asset_token`、不要用 `..` 跳目录**；SPA 用 hash routing（history routing 刷新时要求该路径真有文件）。
 
 ### 样式与文案
-- **配色先按功能定，再谈跟随**：视图本身带明确视觉语义时（状态色、数据系列色、图片预览底色、品牌色…）**自己定色**，收进 `:root` 的 `--view-*` 变量；只有「没有固定颜色或风格」的容器型页面（表单、列表、日志面板）才去用宿主注入的 `--astrbot-color-*`（`primary`/`on-primary`/`text`/`text-secondary`/`background`/`surface`/`border`/`error`）——它们随用户的主题配色与深浅色自动更新。
+- **配色先按功能定，再谈跟随**：视图本身带明确视觉语义时（数据系列色、图片预览底色、品牌色…）**自己定色**，收进 `:root` 的 `--view-*` 变量；只有「没有固定颜色或风格」的容器型页面（表单、列表、日志面板）才去用宿主注入的 `--astrbot-color-*`（`primary`/`on-primary`/`text`/`text-secondary`/`background`/`surface`/`border`/`error`）——它们随用户的主题配色与深浅色自动更新。
 - **不论哪种，结构色跟宿主**：背景、正文、次要文字、边框优先用宿主 token，只把真正的功能色写死，否则在暗色主题下容易发白或与宿主撞色。
 - **亮暗两套都要给**：AstrBot 在 `<html>` 上同步 `data-theme="light|dark"` 并设置 `color-scheme`；自己定的功能色必须在 `[data-theme="dark"]` 里给出对应取值，别只写亮色那套。JS 需要知道当前主题时用 `bridge.onContext(({ isDark, themeColors }) => …)`，纯 CSS 能覆盖就不要监听。
 - 颜色/间距一律走 CSS 变量，类名 kebab-case；不 import 外部 UI 框架，也不把颜色散落写进组件规则。
-- **切 tab 不得横向跳动**：滚动条占宽度，有无滚动条的页面内容区宽度不同，切换就跳。所有 tab 共用**同一个**滚动容器（内容撑满、别各自滚动），容器上写 `scrollbar-gutter: stable`，要左右对称用 `stable both-edges`；它只对滚动容器生效，`overflow: visible / clip` 上无效。macOS 覆盖式滚动条宽度为 0，**本机看不出跳动不等于已修**，用常显滚动条环境验证；旧 Safari 不支持该属性时退回 `overflow-y: scroll` 常显。
+- **视图本身不放状态徽章**：徽章只标**外部服务的连接 / 同步状态**（已连接、连不上、同步中…）；页面自己的保存、就绪、可用、计数这类状态用文字、表头说清，不做成 badge / pill / tag，也不当推荐语或装饰。
+- **切 tab 不得横向跳动**：滚动条占宽度，有无滚动条的页面内容区宽度不同，切换就跳。所有 tab 共用**同一个**滚动容器（内容撑满、别各自滚动），容器上写 `scrollbar-gutter: stable`，要左右对称用 `stable both-edges`；它只对滚动容器生效，`overflow: visible / clip` 上无效。macOS 覆盖式滚动条宽度为 0，**本机看不出跳动不等于已修**；旧 Safari 不支持时退回 `overflow-y: scroll` 常显。
 - 视图标题/描述的**默认值**写在 `metadata.yaml` 的 `views[].title` / `description`；多语言覆盖写 `.astrbot-plugin/i18n/<locale>.json` 的 `views.<view_name>.title` / `.description`，页面内文案用 `bridge.t("views.<view_name>.<key>", fallback)`；改 locale 文件后要重载插件。旧的 `pages.<view_name>.*` 只是兼容键——迁移期可以两个键都写（老 WebUI 不丢标题），稳定后只留 `views.*`。
 - 插入 DOM 的外部文本必须先转义（页面内自备 `escapeHtml()`），不要把后端字符串直接塞进 `innerHTML`。
 
 ## 自检
 
-视图没出现 → 检查 `views/<view>/index.html` 是否存在、插件是否启用、详情页是否刷新；侧边栏入口显示成目录名 → 没声明 `views.title` 也没配 i18n 标题；只在聊天消息/工作台里看不到 → 是不是漏了 metadata 的 `views` 声明（`target` 没声明就只会是独立页面）；bridge 未定义 → 脚本是否外部 module 且在 SDK 之后；接口 404 → 注册路由是否带插件名前缀、endpoint 是否多写了 `/` 或 query；上传为空 → 字段名必须是 `file`；SSE 401 → 是否绕过了 `bridge.subscribeSSE`。
+视图没出现 → 检查 `views/<view>/index.html` 是否存在、插件是否启用、详情页是否刷新；侧边栏入口显示成目录名 → 没声明 `views.title` 也没配 i18n 标题；只在聊天消息/工作台里看不到 → 是不是漏了 metadata 的 `views` 声明；bridge 未定义 → 脚本是否外部 module 且在 SDK 之后；接口 404 → 注册路由是否带插件名前缀、endpoint 是否多写了 `/` 或 query；上传为空 → 字段名必须是 `file`；SSE 401 → 是否绕过了 `bridge.subscribeSSE`。
