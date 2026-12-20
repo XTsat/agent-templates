@@ -21,6 +21,7 @@ text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 text|warn|views 显示名|页面显示名
 text|warn|视图滚动条|scrollbar-gutter
 text|warn|视图徽章|视图本身不放状态徽章
+text|warn|视图标题写法|插件名或它的短变体
 text|blocker|日志来源|日志唯一来源
 text|warn|生图中文字体|生图自带中文字体
 agent-docs|blocker|CHANGELOG 细则|agent-docs/changelog.md
@@ -30,6 +31,7 @@ agent-docs|blocker|配置细则|agent-docs/config.md
 agent-docs|warn|CHANGELOG 格式|agent-docs/changelog-format.md
 agent-docs|warn|PR 描述细则|agent-docs/notes.md
 agent-docs|warn|views 细则|agent-docs/views.md
+agent-docs|warn|视图样式细则|agent-docs/views-style.md
 agent-docs|warn|metadata 细则|agent-docs/metadata.md
 agent-docs|blocker|目录/架构细则|agent-docs/structure.md
 agent-docs|blocker|代码细则|agent-docs/code.md
