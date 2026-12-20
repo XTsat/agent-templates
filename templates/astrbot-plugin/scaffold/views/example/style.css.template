@@ -1,5 +1,5 @@
 /* 配色决策顺序：先按功能定，再谈「跟随宿主」。
-   1. 视图有明确视觉语义（状态色、数据系列色、图片预览底色、品牌色）→ 自己定，写成下面的 --view-* 变量，
+   1. 视图有明确视觉语义（数据系列色、图片预览底色、品牌色）→ 自己定，写成 `--view-*` 变量，
       并在 [data-theme="dark"] 里给出暗色取值（只写亮色那套 = 暗色下糊成一片）。
    2. 没有固定颜色或风格（表单、列表、日志面板这类容器型页面）→ 直接用宿主注入的 --astrbot-color-*，
       用户换主题配色、切深浅色时自动跟着变，不用自己调。
@@ -10,20 +10,9 @@
   /* 结构色：宿主注入，无需维护亮暗两套 */
   --bg: var(--astrbot-color-background, #ffffff);
   --fg: var(--astrbot-color-text, #1a1a1a);
-  --muted: var(--astrbot-color-text-secondary, #6b7280);
   --border: var(--astrbot-color-border, #e5e7eb);
   --accent: var(--astrbot-color-primary, #3b82f6);
   --on-accent: var(--astrbot-color-on-primary, #ffffff);
-
-  /* 功能色：只有视图确实需要固定含义时才定义（示例给的是「成功/警告」），不需要就整块删掉 */
-  --view-ok: #16a34a;
-  --view-warn: #d97706;
-}
-
-[data-theme="dark"] {
-  /* 只覆盖上面自己定义的功能色；宿主 token 已自动跟随，不要在这里重复写 --bg/--fg */
-  --view-ok: #4ade80;
-  --view-warn: #fbbf24;
 }
 
 html,
@@ -36,25 +25,16 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* 视图跑在撑满的 iframe 里：默认铺满宽度，不给整页套 max-width + margin: 0 auto；确实要版心才自己收窄 */
 .view {
-  max-width: 960px;
-  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
   padding: 16px 20px;
 }
 
-.view__header h1 {
-  margin: 0 0 4px;
+h1 {
+  margin: 0 0 12px;
   font-size: 18px;
-}
-
-.view__hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.view__body {
-  margin-top: 16px;
 }
 
 .btn {

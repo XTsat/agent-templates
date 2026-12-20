@@ -7,7 +7,6 @@ const BRIDGE_WAIT_INTERVAL_MS = 100;
 
 const els = {
   title: document.getElementById("view-title"),
-  hint: document.getElementById("view-hint"),
   ping: document.getElementById("ping"),
   output: document.getElementById("output"),
 };
@@ -41,7 +40,6 @@ async function main() {
     "views.example.title",
     context?.displayName || "",
   );
-  els.hint.textContent = bridge.t("views.example.hint", "");
 
   /* ---- 交互 ---- */
 
