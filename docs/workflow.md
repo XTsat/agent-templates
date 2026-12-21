@@ -10,7 +10,7 @@
 
 1. 在 `templates/<类型>/` 下写一份入口 `AGENTS.md`（身份 + 硬规则 + 索引，≤ 16 KB）。
 2. 篇幅大的细则放 `templates/<类型>/agent-docs/`（**非候选文件名**），并在入口索引表点名。
-3. 在同目录写 `check-anchors.txt`——内容核验真源（格式见四）:**合并必留、重写必丢**的关键短语必须进清单，否则该节被重写后无人察觉。
+3. 在同目录写 `check-anchors.txt`——内容核验真源（格式见 [`derived-check.md`](derived-check.md)「内容轴怎么判」）:**合并必留、重写必丢**的关键短语必须进清单，否则该节被重写后无人察觉。
 4. 在 `templates/<类型>/scaffold/` 下放骨架文件（后缀固定 `.template`）。
 5. 在根 `README.md` 的「模板选择指南」表登记一行，并在「目录结构」树补上新目录与文件（见五）。
 6. 遵循 [`templates.md`](templates.md) 的章节要求与编写规范；推送前跑一次 `tools/check-derived.sh` 确认清单无「失配」告警。
