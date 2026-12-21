@@ -29,9 +29,9 @@
 
 | 你的新项目是… | 使用模板 | 说明 |
 |---|---|---|
-| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `docs/`（15 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名，title 写插件名或短变体、`dependencies` 插件依赖）、WebUI 视图（`views/` + bridge + 沙箱）、视图样式与文案（配色、徽章只标外部服务连接状态、切 tab 防滚动条跳动、标题与 i18n 文案）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、插件间服务调用（`ctx.service` 的 provide / require / attach，禁止 import 其他插件目录）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议、工作时版本自检并提醒更新 |
-| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `docs/`（7 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
-| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `docs/` 7 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
+| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `agent-docs/`（15 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名，title 写插件名或短变体、`dependencies` 插件依赖）、WebUI 视图（`views/` + bridge + 沙箱）、视图样式与文案（配色、徽章只标外部服务连接状态、切 tab 防滚动条跳动、标题与 i18n 文案）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、插件间服务调用（`ctx.service` 的 provide / require / attach，禁止 import 其他插件目录）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议、工作时版本自检并提醒更新 |
+| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `agent-docs/`（7 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
+| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `agent-docs/` 7 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议、工作时版本自检并提醒更新 |
 
 > 判定顺序：项目名含 `astrbot_plugin_` 前缀 → 用 `astrbot-plugin`；Next.js + TypeScript → 用 `nextjs-webapp`；其余类型一律用 `generic`。
 > 版本号约定（全模板统一）：**只在准备发布时递增**——日常每个功能/修复各自独立提交、不带版本号变更，一次发版汇总多个提交后合并到指定版本时才确认版本号，避免版本号随提交次数突进。发版时先改**唯一版本源文件**（`astrbot-plugin` → `metadata.yaml`；`nextjs-webapp` → `package.json`；`generic` → `{{ 版本号文件 }}`），再把 README 徽章、正文版本字样、i18n 文案等**辅助位置同步到同一个版本号**（辅助位置不决定版本号，但发版不能落下）。
@@ -51,7 +51,7 @@
 > 本项目遵循 agent-templates 模板规范。
 > 请先阅读并遵守：https://github.com/XTsat/agent-templates/blob/main/templates/<对应模板>/AGENTS.md
 > （判定顺序：astrbot-plugin → nextjs-webapp → generic）
-> 然后按 `scaffold/` 目录下的骨架文件初始化本项目。
+> 然后连同 `agent-docs/` 与 `scaffold/` 初始化本项目。
 ```
 
 agent 打开新项目时，会先读到这份 `AGENTS.md`，再跳转到模板仓库学习完整规范。
@@ -64,7 +64,7 @@ agent 打开新项目时，会先读到这份 `AGENTS.md`，再跳转到模板�
 
 ### 方式三：复制模板到项目
 
-把 `templates/<类型>/` 下的 `AGENTS.md` 和 `scaffold/` 骨架文件复制到新项目根目录，作为项目自身的规范文件（适合需要离线/独立维护的项目）。
+把 `templates/<类型>/` 下的 `AGENTS.md`、`agent-docs/` 与 `scaffold/` 骨架文件复制到新项目根目录，作为项目自身的规范文件（适合需要离线/独立维护的项目）；`check-anchors.txt` 是模板侧核验清单，**不复制**。
 
 复制后的 `AGENTS.md` 顶部带有来源与更新流程说明，之后在项目里直接说「更新 AGENTS」，agent 就会拉取本仓库最新模板、逐节比对合并（保留项目已回填的内容）并展示 diff 等你确认。
 
@@ -77,9 +77,10 @@ agent-templates/
 ├── README.md                    # 本文件：总索引 + 模板选择指南
 ├── AGENTS.md                    # 本仓库自身的维护规范（身份 + 硬规则 + 索引，≤ 10 KB）
 ├── docs/                        # 细则页（不在自动注入范围内，需要时用 read 打开）
-│   ├── templates.md             #   模板正文怎么写（章节要求、编写规范）
+│   ├── templates.md             #   模板结构细则（必含章节、为何入口 + 细则）
+│   ├── templates-writing.md     #   模板正文编写规范（措辞、示例、版本号与 tag、agent-docs 页结构）
 │   ├── git.md                   #   提交信息每个字段该写什么、何时主动展示提交方案
-│   ├── workflow.md              #   把模板用到新项目、往派生项目复制
+│   ├── workflow.md              #   把模板用到新项目、往派生项目复制、根 README 同步
 │   └── derived-check.md         #   派生项目巡检：五个判定轴的口径、传播期与退出码
 ├── tools/
 │   ├── check-derived.sh         # 扫描本机派生项目：版本/内容/代码/提交/写法五轴
@@ -99,7 +100,8 @@ agent-templates/
 │   │       ├── README.md.template
 │   │       ├── README_en.md.template
 │   │       ├── requirements.txt.template
-│   │       └── i18n.example     #   .astrbot-plugin/i18n 国际化示例
+│   │       ├── i18n.example     #   .astrbot-plugin/i18n 国际化示例
+│   │       └── views/example/   #   WebUI 视图示例（index.html / style.css / app.js）
 │   ├── nextjs-webapp/           # Web 应用（Next.js + TS + Tailwind）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
 │   │   ├── agent-docs/          #   细则页（7 页；名字与项目自己的 docs/ 区分开）

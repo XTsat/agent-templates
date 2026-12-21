@@ -12,7 +12,7 @@
 2. 篇幅大的细则放 `templates/<类型>/agent-docs/`（**非候选文件名**），并在入口索引表点名。
 3. 在同目录写 `check-anchors.txt`——内容核验真源（格式见四）:**合并必留、重写必丢**的关键短语必须进清单，否则该节被重写后无人察觉。
 4. 在 `templates/<类型>/scaffold/` 下放骨架文件（后缀固定 `.template`）。
-5. 在根 `README.md` 的「模板选择指南」表中登记一行。
+5. 在根 `README.md` 的「模板选择指南」表登记一行，并在「目录结构」树补上新目录与文件（见五）。
 6. 遵循 [`templates.md`](templates.md) 的章节要求与编写规范；推送前跑一次 `tools/check-derived.sh` 确认清单无「失配」告警。
 
 ---
@@ -75,3 +75,17 @@ tools/check-derived.sh --format=markdown > /tmp/derived-status.md
 ### 只统计真正的派生项目
 
 `AGENTS.md` 里必须出现 `agent-templates` 或 `templates/<模板名>` 才算派生。外部项目自带的 `AGENTS.md`（如 AstrBot 上游、Archify）会被自动跳过。
+
+---
+
+## 五、根 README 同步（改模板 / 目录 / skill 后）
+
+根 `README.md` 是对外门面，其中的「目录结构」树是目录的唯一真源。只改「模板选择指南」表算漏，逐块核对：
+
+| README 块 | 什么时候必须动 |
+|---|---|
+| 顶部三枚模板版本徽章 | 任一模板递增模板版本时，同步改成新号。 |
+| 「模板选择指南」表 | 模板新增、规则增删改时更新该行（页数、主题清单）。 |
+| 「目录结构」树 | 文件或目录新增 / 改名 / 删除时，按实际文件核对（`find templates docs tools skills -type f \| sort`）。 |
+| 「Skills」表 | 新增 / 改名 / 删除 skill 时。 |
+| 「如何让 agent 自动学习规范」 | 复制步骤变化时（如 `agent-docs/` 必须一起带走、`check-anchors.txt` 不复制）。 |
