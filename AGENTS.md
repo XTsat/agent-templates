@@ -99,4 +99,4 @@ DSH 的指令预算为 **65,536 字节/条指令链**，扣掉 `<system-reminder
 
 ## 5. 提取模板（要点，细则见 [`docs/workflow.md`](docs/workflow.md)）
 
-用户要求「让 agent 从这个仓库学习规范并用到某个项目」时：判定模板类型（`astrbot_plugin_` 前缀 → `astrbot-plugin`；Next.js + TS → `nextjs-webapp`；其余 → `generic`），读该模板 `AGENTS.md` 与其索引指向的 `agent-docs/`，连同 `scaffold/` 与 `agent-docs/` 一起复制过去。目标项目已有同名文件时**先读再合并**，不得整文件覆盖。
+用户要求「让 agent 从这个仓库学习规范并用到某个项目」时：判定模板类型（`astrbot_plugin_` 前缀 → `astrbot-plugin`；Next.js + TS → `nextjs-webapp`；其余 → `generic`），读该模板 `AGENTS.md` 与其索引指向的 `agent-docs/`，连同 `scaffold/` 与 `agent-docs/` 一起复制过去。目标项目已有同名文件时**先读再合并**，不得整文件覆盖。**`check-anchors.txt` 不复制**（模板侧清单，见 [`docs/workflow.md`](docs/workflow.md)）。
