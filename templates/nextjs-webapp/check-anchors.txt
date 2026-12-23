@@ -16,6 +16,7 @@ text|blocker|更新流程|更新 AGENTS
 text|warn|来源可追溯|agent-templates
 text|warn|版本行|模板版本
 text|warn|版本自检|版本自检
+text|warn|上游 fork 检测|上游 fork 版本检测
 text|warn|提交时机|功能完整做完
 text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 agent-docs|blocker|CHANGELOG 细则|agent-docs/changelog.md
@@ -25,3 +26,4 @@ agent-docs|warn|注释/PR 细则|agent-docs/notes.md
 agent-docs|blocker|目录/架构细则|agent-docs/structure.md
 agent-docs|blocker|代码细则|agent-docs/code.md
 agent-docs|blocker|检查清单|agent-docs/checklist.md
+agent-docs|warn|上游 fork 细则|agent-docs/upstream-fork.md

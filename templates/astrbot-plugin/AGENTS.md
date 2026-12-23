@@ -3,10 +3,10 @@
 > 本文件是任何 AI 编码代理（agent）进入 **AstrBot 插件项目** 时的**必读入口**：身份、必须遵守的硬规则、细则索引。规范正文按主题外置在 `agent-docs/`，**动手前按索引读对应页**（不在自动注入范围内，`read` 打开）。
 > 适用项目：`astrbot_plugin_*` 命名的 AstrBot 插件（Python）。
 >
-> **模板版本**：v0.4.13（2026-12-22） —— 本行标记本文件对应的 `astrbot-plugin` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.4.14（2026-12-23） —— 本行标记本文件对应的 `astrbot-plugin` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/astrbot-plugin/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
 > 用户说「更新 AGENTS」时：拉取来源模板最新版 → 跑上游 `tools/sync-check.sh <本项目路径>` 拿缺失清单（版本号一致 ≠ 正文齐全，核对同目录 `check-anchors.txt`）→ 与本地逐节比对（**含 `agent-docs/` 各细则页**）→ 合并（保留本项目已回填的插件名、命令前缀、目录结构与项目特有约定）→ 展示 diff 与改动清单，等用户确认后落盘，并把头部「模板版本」改为合并到的版本。**`agent-docs/` 必须整个带走**——缺页 = 那一类规则静默失效。**禁止整文件覆盖**。
-> **版本自检（只在落后时提醒）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/astrbot-plugin/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），按段比较与本文件的版本行（忽略括号日期）。**只有上游版本比本文件新（major/minor/patch 任一更高）时**，才在本轮回复**末尾**加一句提醒：`astrbot-plugin 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`。**已是最新一律不提**（不得写「已是最新」「已检查更新」之类结论——没提醒 = 无需动作），取不到（离线/无网/404）同样静默跳过。**不得因此中断任务，也不得自动改文件或提交**。
+> **版本自检（只在落后时提醒）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/astrbot-plugin/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），按段比较与本文件的版本行（忽略括号日期）。**只有上游版本比本文件新（major/minor/patch 任一更高）时**，才在本轮回复**末尾**加一句提醒：`astrbot-plugin 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`。**已是最新一律不提**（不得写「已是最新」「已检查更新」之类结论——没提醒 = 无需动作），取不到（离线/无网/404）同样静默跳过。**不得因此中断任务，也不得自动改文件或提交**。**更新提醒里顺带一问（只在这一轮）**：本项目是上游 fork 时（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork），在提醒后加一句：`要不要加上游 fork 版本检测（说「加上游检测」写进本文件；想先看结果就说「查上游」，现在就检测一次）？`。同意后按 [`agent-docs/upstream-fork.md`](agent-docs/upstream-fork.md) 写进本文件——加进去的检测与版本自检同一时机，**每会话一次**，有上游新提交才提醒。
 
 ---
 
@@ -74,6 +74,7 @@ Python **3.12+**（AstrBot ≥ v4.14.7 的运行要求）。依赖只进 `requir
 | 定目录结构、分层、新文件放哪 | [`agent-docs/structure.md`](agent-docs/structure.md) |
 | 写 PR 描述 | [`agent-docs/notes.md`](agent-docs/notes.md) |
 | 提交信息（type / scope / subject / 正文 / 粒度）、版本号与验证 | [`agent-docs/commit.md`](agent-docs/commit.md) |
+| 加 / 查 上游 fork 版本检测（fork 判定、查上游新提交、写进项目的规则） | [`agent-docs/upstream-fork.md`](agent-docs/upstream-fork.md) |
 | 收尾自查（每次改动 / 提交前 / 按需） | [`agent-docs/checklist.md`](agent-docs/checklist.md) |
 
 > **CHANGELOG 硬标准（写在这里，不必翻页）**：每条必须能回答「使用者手上的版本到这个版本，他**感知到**什么不同」。出现类名/函数名/模块名、文件路径、源码后缀、缓存与并发策略、日志埋点、重构或依赖升级 = **不合规——格式再对也不合规**。纯内部改动不记入。**上一版用户没见过的行为改动只能记「新增」**——它下面的修复 / 变更只是这个新功能的组成部分，标成修复 / 变更 / 性能 = 不合规。逐条判据、正反例与 30 秒自检见 [`agent-docs/changelog.md`](agent-docs/changelog.md) 的「写作硬标准」。
