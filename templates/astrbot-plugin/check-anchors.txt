@@ -17,6 +17,8 @@ text|warn|来源可追溯|agent-templates
 text|warn|版本行|模板版本
 text|warn|版本自检|版本自检
 text|warn|上游 fork 检测|上游 fork 版本检测
+text|warn|fork 模式|fork 模式
+text|warn|PR 分支流程|PR 分支流程
 text|warn|提交时机|功能完整做完
 text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 text|warn|views 显示名|页面显示名
@@ -42,6 +44,7 @@ agent-docs|warn|LLM 工具细则|agent-docs/llm-tools.md
 agent-docs|warn|插件间服务细则|agent-docs/plugin-services.md
 agent-docs|blocker|检查清单|agent-docs/checklist.md
 agent-docs|warn|上游 fork 细则|agent-docs/upstream-fork.md
+agent-docs|warn|PR 分支细则|agent-docs/pr-flow.md
 #
 # 代码轴（code）：扫派生项目的存量 .py，不看版本号、不豁免「历史遗留」。
 # 格式：code|级别|标签|模式|grep -E 正则

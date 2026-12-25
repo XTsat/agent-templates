@@ -1,8 +1,8 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.14-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
-[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.6-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
-[![generic](https://img.shields.io/badge/generic-v0.4.6-blue?style=flat-square)](templates/generic/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.15-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.7-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
+[![generic](https://img.shields.io/badge/generic-v0.4.7-blue?style=flat-square)](templates/generic/AGENTS.md)
 
 > 一套**可直接被 AI 编码代理（agent）自动读取并遵循**的项目规范模板仓库。
 > 每个模板目录都是**自包含**的：agent 只需读取对应模板的 `AGENTS.md`，即可一次性学会该类项目的全部约定（架构、代码规范、文档维护、提交流程）。
@@ -29,9 +29,9 @@
 
 | 你的新项目是… | 使用模板 | 说明 |
 |---|---|---|
-| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `agent-docs/`（16 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名，title 写插件名或短变体、`dependencies` 插件依赖）、WebUI 视图（`views/` + bridge + 沙箱）、视图样式与文案（配色、徽章只标外部服务连接状态、切 tab 防滚动条跳动、标题与 i18n 文案）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、插件间服务调用（`ctx.service` 的 provide / require / attach，禁止 import 其他插件目录）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、工作时版本自检并提醒更新 |
-| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `agent-docs/`（8 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、工作时版本自检并提醒更新 |
-| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `agent-docs/` 8 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、工作时版本自检并提醒更新 |
+| AstrBot 插件（Python，`astrbot_plugin_*`） | [`templates/astrbot-plugin/`](templates/astrbot-plugin/) | 入口只留身份、硬规则与索引，正文按主题外置 `agent-docs/`（17 页）：Star 插件与分层架构、命令组与配置 schema（含分组折叠、`hint` 只留必要信息与 README 配置板块）、metadata（`category` 市场分类、`views` 页面显示名，title 写插件名或短变体、`dependencies` 插件依赖）、WebUI 视图（`views/` + bridge + 沙箱）、视图样式与文案（配色、徽章只标外部服务连接状态、切 tab 防滚动条跳动、标题与 i18n 文案）、日志（只用 `astrbot.api.logger`，存量全仓扫描不豁免）、注释（不按列宽硬折行、docstring 有行数上限）、生图与中文字体（自带字体、缺字体画成方块不报错、优先精简子集字体）、模型调用（取 Provider、text_chat/流式、多模态、失败语义）、LLM 工具（`@filter.llm_tool` 把插件功能交给模型调用，含权限自判）、插件间服务调用（`ctx.service` 的 provide / require / attach，禁止 import 其他插件目录）、CHANGELOG/README（面向用户，含折叠）、提交信息内容标准与展示时机、三档检查清单、多会话并行协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、fork 模式（跟随上游 / 自己维护）与 PR 分支流程（向上游提 PR 时本地规范不进 PR）、工作时版本自检并提醒更新 |
+| Web 应用（Next.js + TypeScript + Tailwind） | [`templates/nextjs-webapp/`](templates/nextjs-webapp/) | 入口只留身份、硬规则与索引，正文外置 `agent-docs/`（9 页）：App Router 目录与组件边界、Tailwind v4 与 shadcn/ui 样式统一、i18n 双语规则、注释（不按列宽硬折行、JSDoc 有行数上限）、changelog/README（面向用户）、提交信息内容标准与展示时机、三档检查清单、多会话并行修改协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、fork 模式（跟随上游 / 自己维护）与 PR 分支流程（向上游提 PR 时本地规范不进 PR）、工作时版本自检并提醒更新 |
+| 其它类型（Python/Go/Rust 库、CLI、脚本、文档站等） | [`templates/generic/`](templates/generic/) | 通用兜底模板，同样是「入口 + `agent-docs/` 9 页」结构：技术栈等占位由 agent 进入项目后回填，覆盖目录结构、代码规范（命名/类型/日志/注释/错误/并发/数据，注释不按列宽硬折行且有行数上限）、配置、对外接口、CHANGELOG/README（面向用户）、Conventional Commits 提交信息标准与展示时机、三档检查清单、多会话并行修改协议、上游 fork 版本检测（更新提醒时顺带问要不要加）、fork 模式（跟随上游 / 自己维护）与 PR 分支流程（向上游提 PR 时本地规范不进 PR）、工作时版本自检并提醒更新 |
 
 > 判定顺序：项目名含 `astrbot_plugin_` 前缀 → 用 `astrbot-plugin`；Next.js + TypeScript → 用 `nextjs-webapp`；其余类型一律用 `generic`。
 > 版本号约定（全模板统一）：**只在准备发布时递增**——日常每个功能/修复各自独立提交、不带版本号变更，一次发版汇总多个提交后合并到指定版本时才确认版本号，避免版本号随提交次数突进。发版时先改**唯一版本源文件**（`astrbot-plugin` → `metadata.yaml`；`nextjs-webapp` → `package.json`；`generic` → `{{ 版本号文件 }}`），再把 README 徽章、正文版本字样、i18n 文案等**辅助位置同步到同一个版本号**（辅助位置不决定版本号，但发版不能落下）。
@@ -90,7 +90,7 @@ agent-templates/
 ├── templates/
 │   ├── astrbot-plugin/          # AstrBot 插件（Python）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
-│   │   ├── agent-docs/          #   细则页（16 页；名字与项目自己的 docs/ 区分开）
+│   │   ├── agent-docs/          #   细则页（17 页；名字与项目自己的 docs/ 区分开）
 │   │   ├── check-anchors.txt    #   内容/代码核验锚点清单（text|agent-docs|code；不占正文预算）
 │   │   └── scaffold/            #   项目骨架文件
 │   │       ├── main.py.template
@@ -104,14 +104,14 @@ agent-templates/
 │   │       └── views/example/   #   WebUI 视图示例（index.html / style.css / app.js）
 │   ├── nextjs-webapp/           # Web 应用（Next.js + TS + Tailwind）
 │   │   ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
-│   │   ├── agent-docs/          #   细则页（8 页；名字与项目自己的 docs/ 区分开）
+│   │   ├── agent-docs/          #   细则页（9 页；名字与项目自己的 docs/ 区分开）
 │   │   └── scaffold/            #   项目骨架文件
 │   │       ├── CHANGELOG.md.template
 │   │       ├── README.md.template
 │   │       └── i18n.example     #   i18n 语言文件示例（zh-CN / en 成对）
 │   └── generic/                 # 通用兜底模板（库 / CLI / 脚本 / 文档站等）
 │       ├── AGENTS.md            #   入口规范（身份 + 硬规则 + 索引，agent 必读）
-│       ├── agent-docs/          #   细则页（8 页；名字与项目自己的 docs/ 区分开）
+│       ├── agent-docs/          #   细则页（9 页；名字与项目自己的 docs/ 区分开）
 │       └── scaffold/            #   项目骨架文件
 │           ├── CHANGELOG.md.template
 │           └── README.md.template
