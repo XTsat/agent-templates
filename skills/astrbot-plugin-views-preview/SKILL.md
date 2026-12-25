@@ -5,7 +5,7 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 
 # 用途
 
-在 AstrBot 插件仓库（`astrbot_plugin_*`）用 DSH 右侧「设计工作台」预览、批阅 `views/<name>` 插件视图。**不改 `views/<name>` 源码来适配预览**：预览副本另放 `design/preview/`，生成物进 `.gitignore`。
+在 AstrBot 插件仓库（`astrbot_plugin_*`）用 DSH 右侧「设计工作台」预览、批阅 `views/<name>` 插件视图。**不改 `views/<name>` 源码来适配预览**：预览副本和工具另放本机的 `design/preview/`，**整个目录不进版本库**（根 `.gitignore` 排除 `/design/preview/`）。
 
 **使用约定：仅当用户主动提出（如「预览视图」「批阅 views」「看下页面效果」）时才使用本 skill，不得在普通改动流程中自动执行。**
 
@@ -15,7 +15,7 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 - DSH 跑在服务器、浏览器在别的设备时：设计工作台「开发服务器（localhost:端口）」的 iframe 指向 127.0.0.1，远端浏览器访问不到（显示「这里看不到预览」）。**只用本地 HTML 文件目标**——服务端会打包成 srcdoc 交给浏览器。
 - 设计工作台只把目录顶层 `*.html` 认作「屏」。一屏走「单看」最大最清楚，多屏并排会被缩得很小、字会糊。用视图自己的导航切页即可，通常只生成一屏 `index.html`。
 
-## 搭一套 `design/preview/`（每仓库一次）
+## 搭一套 `design/preview/`（每台机器 / 工作区一次，不入库）
 
 先读 `views/<name>` 的源码，列出用到的 bridge 方法与后端 endpoint，再写 mock 与构建脚本。
 
@@ -23,7 +23,7 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 - `build.py`：把 `views/<name>` 复制到 `design/preview/`，并在 `<head>` 注入 `mock-bridge.js`；**不改源文件**。`--watch` 时看 `views/<name>` 与 `mock-bridge.js` 的 mtime / 大小，变了自动重建。**`--watch` 必须带空闲时限**：支持 `--watch [MINUTES]`，默认闲置例如 30 分钟**无改动**才打印提示并自动退出，期间有改动就继续监听并重新计时（不要用无限循环常驻后台，也不要按启动起的硬时限）。写 `design.json` 的 `screens` 列表。
 - 预览专用状态变体（`state: disconnected | empty | ...`、`theme: dark`、`locale: en-US`）只在生成的副本里注入，别改源码。
 - **消除 `backdrop-filter` 发糊**：设计台把整页 `transform: scale()` 缩小时，带 `backdrop-filter` 的元素被 Chrome 单独栅格化，文字会糊。在生成的副本里注入覆盖样式，把用到的类（`.card` 等）的 `backdrop-filter` 设 `none !important`；**新加毛玻璃类名要同步进这段覆盖样式**。真实视图不动。
-- `.gitignore`：`build.py` 生成的 `*.html`、复制的 js/css/locales、`design.json`、`page-settings.json` 等都不进版本库。
+- `.gitignore`：在**根** `.gitignore` 排除整个 `/design/preview/`——工具脚本、生成物、`refs/` 截图全部只做本机预览用，都不进版本库（不要只忽略其中一部分）。
 - 目录里放 `README.md` 写清用法和坑。
 - 同机调试可选 `serve.py`（`http://127.0.0.1:端口`，支持 `?page=...&state=...`）；**服务器上的 DSH 用不到**，文档要写明。
 
@@ -47,4 +47,4 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 - 改完没变化 → watch 没在跑（含闲置超时自动退出）或还没重建完（等 1–2 秒 / 重调 `preview_page`）；需要时重跑 `build.py --watch`。
 - 文字发糊 → 用缩放看带 `backdrop-filter` 的元素（100% 看，或把该类的覆盖样式补上）。
 - 设计台的回调状态（session → target）在 `~/.dsh/cache/dsh-design-studio.json`，排查时可看。
-- mock 数据不连真实后端；`design/preview/*.html` 等生成物不提交。
+- mock 数据不连真实后端；整个 `design/preview/`（工具、生成物、`refs/` 截图）都不提交。
