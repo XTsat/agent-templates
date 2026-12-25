@@ -20,7 +20,7 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 先读 `views/<name>` 的源码，列出用到的 bridge 方法与后端 endpoint，再写 mock 与构建脚本。
 
 - `mock-bridge.js`：用内存模拟数据顶替真实 bridge + 后端接口，实现视图用到的 `window.AstrBotPluginView` 方法（`ready` / `getContext` / `getLocale` / `getI18n` / `t` / `onContext` / `apiGet` / `apiPost` / `upload` / `download` / `subscribeSSE` / `unsubscribeSSE`）和每个接口的返回；交互（启停、保存、队列…）全部走内存，刷新即恢复初始数据。模拟数据要覆盖正常、空、断连等分支。
-- `build.py`：把 `views/<name>` 复制到 `design/preview/`，并在 `<head>` 注入 `mock-bridge.js`；**不改源文件**。`--watch` 时看 `views/<name>` 与 `mock-bridge.js` 的 mtime / 大小，变了自动重建。**`--watch` 必须带时限**：支持 `--watch [MINUTES]`，默认上限例如 30 分钟，到点打印提示并自动退出（不要用无限循环常驻后台）。写 `design.json` 的 `screens` 列表。
+- `build.py`：把 `views/<name>` 复制到 `design/preview/`，并在 `<head>` 注入 `mock-bridge.js`；**不改源文件**。`--watch` 时看 `views/<name>` 与 `mock-bridge.js` 的 mtime / 大小，变了自动重建。**`--watch` 必须带空闲时限**：支持 `--watch [MINUTES]`，默认闲置例如 30 分钟**无改动**才打印提示并自动退出，期间有改动就继续监听并重新计时（不要用无限循环常驻后台，也不要按启动起的硬时限）。写 `design.json` 的 `screens` 列表。
 - 预览专用状态变体（`state: disconnected | empty | ...`、`theme: dark`、`locale: en-US`）只在生成的副本里注入，别改源码。
 - **消除 `backdrop-filter` 发糊**：设计台把整页 `transform: scale()` 缩小时，带 `backdrop-filter` 的元素被 Chrome 单独栅格化，文字会糊。在生成的副本里注入覆盖样式，把用到的类（`.card` 等）的 `backdrop-filter` 设 `none !important`；**新加毛玻璃类名要同步进这段覆盖样式**。真实视图不动。
 - `.gitignore`：`build.py` 生成的 `*.html`、复制的 js/css/locales、`design.json`、`page-settings.json` 等都不进版本库。
@@ -29,10 +29,10 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 
 ## 启动与日常循环
 
-1. 启动自动重建：`python3 design/preview/build.py --watch`（自带默认时限，例如 30 分钟，到点自动退出；需要更久用 `--watch MINUTES`；一次性生成用不带 `--watch` 的命令）。到点后还在改 views 就重新跑一次；不要起没有时限的后台监听。
+1. 启动自动重建：`python3 design/preview/build.py --watch`（默认闲置 30 分钟无改动自动退出，期间有改动会继续监听并重新计时；需要更久用 `--watch MINUTES`；一次性生成用不带 `--watch` 的命令）。闲置退出后还在改 views 就重新跑一次；不要起没有时限的后台监听。
 2. 设计台打开**目录**的绝对路径：`preview_page(target="<仓库绝对路径>/design/preview", kind="web", size="1440x900")`。
    不要传 `http://127.0.0.1:端口/preview/` 这类 localhost 地址，不要传 `views/<name>/index.html`（没有 mock bridge）。
-3. 改 `views/<name>/*`（唯一真相）→ `--watch` 约 1 秒后重建 → 设计台检测目录变化自动重新打包刷新（没刷就重新调 `preview_page`）；watch 到时限退出后，继续改就重跑一次。
+3. 改 `views/<name>/*`（唯一真相）→ `--watch` 约 1 秒后重建 → 设计台检测目录变化自动重新打包刷新（没刷就重新调 `preview_page`）；闲置超时退出后，继续改就重跑一次。
 4. **设计台里「改字 / 调样式」保存的是 `design/preview` 的副本，不是源码修改**：下次 rebuild 会被覆盖。要改就改 `views/<name>`（或把改好的值搬回去）。
 5. 看最清楚：右下角缩放百分比 →「实际大小」(100%)，或拖宽右栏 / 面板全屏。
 
@@ -44,7 +44,7 @@ description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视�
 
 - 显示「这里看不到预览」→ 用了 localhost dev server 目标，改文件目录目标。
 - 显示「请从 AstrBot 插件详情页打开」→ 打开了 `views/<name>/index.html`（没注入 mock bridge）。
-- 改完没变化 → watch 没在跑（含到时限自动退出）或还没重建完（等 1–2 秒 / 重调 `preview_page`）；需要时重跑 `build.py --watch`。
+- 改完没变化 → watch 没在跑（含闲置超时自动退出）或还没重建完（等 1–2 秒 / 重调 `preview_page`）；需要时重跑 `build.py --watch`。
 - 文字发糊 → 用缩放看带 `backdrop-filter` 的元素（100% 看，或把该类的覆盖样式补上）。
 - 设计台的回调状态（session → target）在 `~/.dsh/cache/dsh-design-studio.json`，排查时可看。
 - mock 数据不连真实后端；`design/preview/*.html` 等生成物不提交。
