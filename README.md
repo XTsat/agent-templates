@@ -1,8 +1,8 @@
 # agent-templates
 
-[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.16-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
-[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.8-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
-[![generic](https://img.shields.io/badge/generic-v0.4.8-blue?style=flat-square)](templates/generic/AGENTS.md)
+[![astrbot-plugin](https://img.shields.io/badge/astrbot--plugin-v0.4.17-blue?style=flat-square)](templates/astrbot-plugin/AGENTS.md)
+[![nextjs-webapp](https://img.shields.io/badge/nextjs--webapp-v0.4.9-blue?style=flat-square)](templates/nextjs-webapp/AGENTS.md)
+[![generic](https://img.shields.io/badge/generic-v0.4.9-blue?style=flat-square)](templates/generic/AGENTS.md)
 
 > 一套**可直接被 AI 编码代理（agent）自动读取并遵循**的项目规范模板仓库。
 > 每个模板目录都是**自包含**的：agent 只需读取对应模板的 `AGENTS.md`，即可一次性学会该类项目的全部约定（架构、代码规范、文档维护、提交流程）。
@@ -128,7 +128,9 @@ agent-templates/
     │   └── SKILL.md
     ├── agent-templates-update-agents/ # 把派生项目规范合并到上游最新版（SKILL.md，仅用户主动提出时使用）
     │   └── SKILL.md
-    └── agent-templates-fork-pr/ # fork 模式、向上游提 PR、上游提交检测（SKILL.md，仅用户主动提出时使用）
+    ├── agent-templates-fork-pr/ # fork 模式、向上游提 PR、上游提交检测（SKILL.md，仅用户主动提出时使用）
+    │   └── SKILL.md
+    └── agent-templates-release/ # 按模板规则发版（CHANGELOG 版本段、版本号同步、tag）
         └── SKILL.md
 ```
 
@@ -144,6 +146,7 @@ agent-templates/
 | [`astrbot-plugin-views-preview`](skills/astrbot-plugin-views-preview/SKILL.md) | 用 DSH 设计工作台预览/批阅 AstrBot 插件 `views`：本地 mock bridge + `build.py`、文件目录目标、显示与排查 | **仅用户主动提出时使用**（如「预览视图」「批阅 views」），不自动触发 |
 | [`agent-templates-update-agents`](skills/agent-templates-update-agents/SKILL.md) | 更新 agent-templates 派生项目的规范（先验「来源」「模板版本」行）：合并上游模板与 `agent-docs/`，保留回填、展示 diff；普通项目不适用 | **仅用户主动提出时使用**（如「更新 AGENTS」「同步模板规范」），不自动触发 |
 | [`agent-templates-fork-pr`](skills/agent-templates-fork-pr/SKILL.md) | fork 派生项目定 fork 模式、向上游提 PR 的分支流程，以及「加上游检测」「查上游」 | **仅用户主动提出时使用**（如「提 PR 到上游」「查上游」），不自动触发 |
+| [`agent-templates-release`](skills/agent-templates-release/SKILL.md) | 按 agent-templates 模板规则发版：CHANGELOG 版本段与折叠、唯一版本源与辅助版本位置同步、tag 与自检 | **仅用户主动提出时使用**（如「发版」「发布 vX.Y.Z」「打 tag」），不自动触发 |
 
 `skills/` 下的 `SKILL.md` 与运行环境 `dsh-data/skills/` 保持同步。
 

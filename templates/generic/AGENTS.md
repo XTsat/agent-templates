@@ -6,7 +6,7 @@
 >
 > 文档中的 `{{ 占位 }}` 由 **agent 进入项目后第一件事填写**：本文件填项目定位与类型，`agent-docs/code.md` 填技术栈与命令，`agent-docs/structure.md` 填文件清单与分层约定。
 >
-> **模板版本**：v0.4.8（2026-12-25） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.4.9（2026-12-25） —— 本行标记本文件对应的 `generic` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/generic/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
 > 用户说「更新 AGENTS」时：加载 skill `agent-templates-update-agents`（仅适用于本模板派生项目）；没有该 skill 时按来源仓库最新模板逐节合并：跑 `tools/sync-check.sh <本项目路径>` 拿缺失清单、核对 `check-anchors.txt` 与 `agent-docs/` 全部页，保留项目已回填内容（不得改回占位）、**禁止整文件覆盖**，展示 diff 确认后落盘并把「模板版本」改到合并到的版本。
 > **版本自检（只在落后时提醒）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/generic/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），按段比较与本文件的版本行（忽略括号日期）。**只有上游版本比本文件新（major/minor/patch 任一更高）时**，才在本轮回复**末尾**加一句提醒：`generic 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`。**已是最新一律不提**（不得写「已是最新」「已检查更新」之类结论——没提醒 = 无需动作），取不到（离线/无网/404）同样静默跳过。**不得因此中断任务，也不得自动改文件或提交**。**更新提醒里顺带一问（只在这一轮）**：本项目是上游 fork 时（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork），在提醒后加一句：`要不要加上游 fork 版本检测（说「加上游检测」写进本文件；想先看结果就说「查上游」，现在就检测一次）？`。同意后加载 skill `agent-templates-fork-pr` 的「加上游检测」节写进本文件（离线兜底见 [agent-docs/upstream-fork.md](agent-docs/upstream-fork.md)）——加进去的检测与版本自检同一时机，**每会话一次**，有上游新提交才提醒。
@@ -62,6 +62,7 @@ CLI / 服务 / 库的对外入口必须提供 `--help` 或 README 中完整的 A
 | 你要做的事 | 先读 |
 |---|---|
 | 写 / 改 `CHANGELOG.md`（流程、写作硬标准、格式、版本号联动） | [`agent-docs/changelog.md`](agent-docs/changelog.md) |
+| 发版（版本段、版本号同步、tag） | 加载 skill `agent-templates-release`；离线兜底 [`agent-docs/changelog.md`](agent-docs/changelog.md) |
 | 写 / 改 `README.md`（板块结构、写作视角、双语） | [`agent-docs/readme.md`](agent-docs/readme.md) |
 | 写代码（命名、类型、日志、并发、数据、配置、接口） | [`agent-docs/code.md`](agent-docs/code.md) |
 | 定目录结构、分层、新文件放哪 | [`agent-docs/structure.md`](agent-docs/structure.md) |
@@ -82,7 +83,7 @@ CLI / 服务 / 库的对外入口必须提供 `--help` 或 README 中完整的 A
 - **功能完整做完就主动展示提交方案**：任务目标全部达成、验证命令跑通、README / CHANGELOG 已同步、改动可单独描述与回滚时，**不等用户先开口**：待提交文件清单 + `git diff --stat` + **2–3 个候选提交标题**（注明侧重并标出推荐项）。
 - **功能未完整就不提提交**：中间态、验证未过、有未完成子项或待用户拍板取舍时，只汇报进度与下一步，不提示提交、也不问「要不要提交」；禁止用「需要提交的话告诉我，我给候选提交标题」被动等待。判定口径见 [`agent-docs/commit.md`](agent-docs/commit.md)「何时展示提交方案」。
 - **用户选定标题（或自拟并确认）后才 commit**；**禁止自动推送**：commit 后停手汇报，不得顺势 push；推送须复述用户本轮原话、展示待推提交（hash + 标题）与目标分支/tag，取得本轮确认后才推；授权一次性，不延续（确认 commit ≠ 授权 push）。
-- **版本号只在准备发布时递增**：日常提交不碰版本源文件；一次发版汇总多个提交后才确认版本号，并把 README 徽章等辅助位置同步到同一新号。
+- **版本号只在准备发布时递增**：日常提交不碰版本源文件；用户说「发版」「打 tag」时加载 skill `agent-templates-release` 执行（版本段、版本号同步、tag；离线兜底见 [`agent-docs/changelog.md`](agent-docs/changelog.md)）；一次发版汇总多个提交后才确认版本号，并把 README 徽章等辅助位置同步到同一新号。
 - **fork 项目先定 fork 模式**：目标是上游 fork（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork）时，**首次提交前**加载 skill `agent-templates-fork-pr` 定「跟随上游 / 自己维护」并写进本文件（判定不出先按跟随）；分支模型、提 PR 与自查见该 skill（离线兜底 [agent-docs/pr-flow.md](agent-docs/pr-flow.md)）。
 - **提交前必须跑** [`agent-docs/code.md`](agent-docs/code.md) 声明的验证命令——有构建/检查跑 `{{ 构建命令 }}` 或 `{{ 类型检查命令 }}`；无框架至少跑通入口冒烟 `{{ 冒烟命令 }}`。项目**已有**测试就跑到全绿，但**不新增**测试（见下条）。
 - **测试默认不写**：不主动新建测试文件、不为每次改动补测试、不把测试当提交门槛——只有用户明确要求「写测试 / 加单测」时才写。**禁止为「防止某实现被改回去」写测试**锁死内部细节（函数名、日志字符串、私有结构、锚点短语），那会让正常重构变红；验证靠构建与冒烟跑通，不靠断言实现。
