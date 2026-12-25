@@ -4,10 +4,10 @@
 >
 > 适用项目：基于 Next.js + React + TypeScript + Tailwind CSS 的 Web 应用（App Router + pnpm）。
 >
-> **模板版本**：v0.4.7（2026-12-25） —— 本行标记本文件对应的 `nextjs-webapp` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
+> **模板版本**：v0.4.8（2026-12-25） —— 本行标记本文件对应的 `nextjs-webapp` 模板版本。回填项目内容时**不要改动本行**；只有从上游合并到新版本时才把它更新为合并到的版本。
 > **来源**：本文件是 [agent-templates](https://github.com/XTsat/agent-templates) 的 `templates/nextjs-webapp/AGENTS.md` 副本，最新版见该仓库 `main` 分支。
-> 用户说「更新 AGENTS」时：拉取来源模板最新版 → 跑上游 `tools/sync-check.sh <本项目路径>` 拿缺失清单（版本号一致 ≠ 正文齐全，核对同目录 `check-anchors.txt`）→ 与本地逐节比对（**含 `agent-docs/` 各细则页**）→ 合并（保留本项目已回填的项目名、目录结构、环境变量与项目特有约定）→ 展示 diff 与改动清单，等用户确认后落盘，并把头部「模板版本」改到合并到的版本。**`agent-docs/` 必须整个带走**——缺页 = 那一类规则静默失效。**禁止整文件覆盖**。
-> **版本自检（只在落后时提醒）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/nextjs-webapp/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），按段比较与本文件的版本行（忽略括号日期）。**只有上游版本比本文件新（major/minor/patch 任一更高）时**，才在本轮回复**末尾**加一句提醒：`nextjs-webapp 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`。**已是最新一律不提**（不得写「已是最新」「已检查更新」之类结论——没提醒 = 无需动作），取不到（离线/无网/404）同样静默跳过。**不得因此中断任务，也不得自动改文件或提交**。**更新提醒里顺带一问（只在这一轮）**：本项目是上游 fork 时（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork），在提醒后加一句：`要不要加上游 fork 版本检测（说「加上游检测」写进本文件；想先看结果就说「查上游」，现在就检测一次）？`。同意后按 [`agent-docs/upstream-fork.md`](agent-docs/upstream-fork.md) 写进本文件——加进去的检测与版本自检同一时机，**每会话一次**，有上游新提交才提醒。
+> 用户说「更新 AGENTS」时：加载 skill `agent-templates-update-agents`（仅适用于本模板派生项目）；没有该 skill 时按来源仓库最新模板逐节合并：跑 `tools/sync-check.sh <本项目路径>` 拿缺失清单、核对 `check-anchors.txt` 与 `agent-docs/` 全部页，保留项目已回填内容（不得改回占位）、**禁止整文件覆盖**，展示 diff 确认后落盘并把「模板版本」改到合并到的版本。
+> **版本自检（只在落后时提醒）**：本会话**首次要写文件或准备提交前**做一次（每会话最多一次）——取上游 `https://raw.githubusercontent.com/XTsat/agent-templates/main/templates/nextjs-webapp/AGENTS.md` 头部的「模板版本」行（有 `web_fetch` 用 `web_fetch`，否则 `curl -fsSL --max-time 8 <URL>`），按段比较与本文件的版本行（忽略括号日期）。**只有上游版本比本文件新（major/minor/patch 任一更高）时**，才在本轮回复**末尾**加一句提醒：`nextjs-webapp 模板 vX.Y.Z → 上游 vA.B.C，说「更新 AGENTS」可合并`。**已是最新一律不提**（不得写「已是最新」「已检查更新」之类结论——没提醒 = 无需动作），取不到（离线/无网/404）同样静默跳过。**不得因此中断任务，也不得自动改文件或提交**。**更新提醒里顺带一问（只在这一轮）**：本项目是上游 fork 时（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork），在提醒后加一句：`要不要加上游 fork 版本检测（说「加上游检测」写进本文件；想先看结果就说「查上游」，现在就检测一次）？`。同意后加载 skill `agent-templates-fork-pr` 的「加上游检测」节写进本文件（离线兜底见 [agent-docs/upstream-fork.md](agent-docs/upstream-fork.md)）——加进去的检测与版本自检同一时机，**每会话一次**，有上游新提交才提醒。
 
 ---
 
@@ -53,8 +53,8 @@ Next.js（App Router）、React 19+、TypeScript 严格模式、Tailwind CSS v4�
 | 写代码（样式、i18n、代码风格） | [`agent-docs/code.md`](agent-docs/code.md) |
 | 定目录结构、组件边界、新文件放哪 | [`agent-docs/structure.md`](agent-docs/structure.md) |
 | 提交信息（type / scope / subject / 正文 / 粒度） | [`agent-docs/commit.md`](agent-docs/commit.md) |
-| 加 / 查 上游 fork 版本检测（fork 判定、查上游新提交、写进项目的规则） | [`agent-docs/upstream-fork.md`](agent-docs/upstream-fork.md) |
-| 定 fork 模式（跟随上游 / 自己维护）、向上游提 PR 的 PR 分支流程 | [`agent-docs/pr-flow.md`](agent-docs/pr-flow.md) |
+| 加 / 查 上游 fork 版本检测（fork 判定、查上游新提交、写进项目的规则） | 加载 skill `agent-templates-fork-pr`；离线兜底 [`agent-docs/upstream-fork.md`](agent-docs/upstream-fork.md) |
+| 定 fork 模式（跟随上游 / 自己维护）、向上游提 PR 的 PR 分支流程 | 加载 skill `agent-templates-fork-pr`；离线兜底 [`agent-docs/pr-flow.md`](agent-docs/pr-flow.md) |
 | 收尾自查（每次改动 / 提交前 / 按需） | [`agent-docs/checklist.md`](agent-docs/checklist.md) |
 
 > **CHANGELOG 硬标准（写在这里，不必翻页）**：每条必须能回答「使用者手上的版本到这个版本，他**感知到**什么不同」。出现组件/函数/状态管理名、文件路径、源码后缀、请求与缓存策略、重构或依赖升级 = **不合规——格式再对也不合规**。纯内部改动不记入。**上一版用户没见过的行为改动只能记「新增」**——它下面的修复 / 变更只是这个新功能的组成部分，标成修复 / 变更 / 性能 = 不合规。逐条判据、正反例与 30 秒自检见 [`agent-docs/changelog.md`](agent-docs/changelog.md) 的「写作硬标准」。
@@ -69,7 +69,7 @@ Next.js（App Router）、React 19+、TypeScript 严格模式、Tailwind CSS v4�
 - **功能未完整就不提提交**：中间态、验证未过、有未完成子项或待用户拍板取舍时，只汇报进度与下一步，不提示提交、也不问「要不要提交」；禁止用「需要提交的话告诉我，我给候选提交标题」被动等待。判定口径见 [`agent-docs/commit.md`](agent-docs/commit.md)「何时展示提交方案」。
 - **用户选定标题（或自拟并确认）后才 commit**；**禁止自动推送**：commit 后停手汇报，不得顺势 push；推送须复述用户本轮原话、展示待推提交（hash + 标题）与目标分支/tag，取得本轮确认后才推；授权一次性，不延续（确认 commit ≠ 授权 push）。
 - **版本号只在准备发布时递增**：日常提交不碰 `package.json` 的 `version`；一次发版汇总多个提交后才确认版本号，并把 README 徽章、`messages/*.json` 等辅助位置同步到同一新号。
-- **fork 项目先定 fork 模式**：目标是上游 fork（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork）时，**首次提交前**在「跟随上游 / 自己维护」里定一个写进本文件（判定不出先按跟随）；跟随上游时 `main` 只做上游镜像，本地规范提交留 `dev`，从 `dev` 开 `feat/<name>` 开发，提 PR 时基于 `main` 另开 `pr/<name>` 只带功能提交（`git diff --stat main...pr/<name>` 不得出现 `AGENTS.md` / `agent-docs/`，出现即不合规），详见 [agent-docs/pr-flow.md](agent-docs/pr-flow.md)。
+- **fork 项目先定 fork 模式**：目标是上游 fork（`git remote -v` 有 `upstream` 远端，或 GitHub 上本仓库是 fork）时，**首次提交前**加载 skill `agent-templates-fork-pr` 定「跟随上游 / 自己维护」并写进本文件（判定不出先按跟随）；分支模型、提 PR 与自查见该 skill（离线兜底 [agent-docs/pr-flow.md](agent-docs/pr-flow.md)）。
 - **提交前必须跑**：`pnpm build`（或 `pnpm lint`）通过。
 - **测试默认不写**：不主动新建测试文件、不为每次改动补测试、不把测试当提交门槛——只有用户明确要求「写测试 / 加单测」时才写。**禁止为「防止某实现被改回去」写测试**锁死内部细节（组件结构、类名、文案字符串），那会让正常改版变红；验证靠 `pnpm build` 通过，不靠断言实现。
 - 提交信息的内容标准（各 type 用法、scope、subject 长度、正文与 footer、粒度、正反例）见 [`agent-docs/commit.md`](agent-docs/commit.md)。
