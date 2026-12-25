@@ -122,7 +122,9 @@ agent-templates/
     ├── astrbot-plugin-hot-reloading-exec/ # 同上，经容器内进程写入（宿主无写权限也能用）
     │   ├── SKILL.md               #   说明、通过标准与失败处置
     │   └── run.sh                 #   一步执行脚本（跑完写入→哈希校验→重载→验证）
-    └── astrbot-plugin-readme-cleaner/ # 精简 AstrBot 插件 README（SKILL.md，仅用户主动提出时使用）
+    ├── astrbot-plugin-readme-cleaner/ # 精简 AstrBot 插件 README（SKILL.md，仅用户主动提出时使用）
+    │   └── SKILL.md
+    └── astrbot-plugin-views-preview/ # DSH 设计工作台预览/批阅插件 views（SKILL.md，仅用户主动提出时使用）
         └── SKILL.md
 ```
 
@@ -135,6 +137,7 @@ agent-templates/
 | [`astrbot-plugin-hot-reloading-rsync`](skills/astrbot-plugin-hot-reloading-rsync/SKILL.md) | 热重载 AstrBot 插件：用 rsync 直接写宿主挂载目录（需宿主侧写权限，沙箱环境需一次授权），附一步执行脚本 `run.sh` | **仅用户主动提出时使用**（如「热重载插件」），不自动触发 |
 | [`astrbot-plugin-hot-reloading-exec`](skills/astrbot-plugin-hot-reloading-exec/SKILL.md) | 部署 AstrBot 插件并热重载：源码经容器内进程写入挂载目录（不写宿主路径、不用 rsync），宿主侧无写权限时也能用 | **仅用户主动提出时使用**（如「部署插件」「热重载插件」），不自动触发 |
 | [`astrbot-plugin-readme-cleaner`](skills/astrbot-plugin-readme-cleaner/SKILL.md) | 精简 AstrBot 插件 README（删原理、留功能，双语同步） | **仅用户主动提出时使用**（如「精简文档」「README 太复杂」），不自动触发 |
+| [`astrbot-plugin-views-preview`](skills/astrbot-plugin-views-preview/SKILL.md) | 用 DSH 设计工作台预览/批阅 AstrBot 插件 `views`：本地 mock bridge + `build.py`、文件目录目标、显示与排查 | **仅用户主动提出时使用**（如「预览视图」「批阅 views」），不自动触发 |
 
 `skills/` 下的 `SKILL.md` 与运行环境 `dsh-data/skills/` 保持同步。
 
