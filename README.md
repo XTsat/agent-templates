@@ -148,7 +148,7 @@ agent-templates/
 | [`agent-templates-fork-pr`](skills/agent-templates-fork-pr/SKILL.md) | fork 派生项目定 fork 模式、向上游提 PR 的分支流程，以及「加上游检测」「查上游」 | **仅用户主动提出时使用**（如「提 PR 到上游」「查上游」），不自动触发 |
 | [`agent-templates-release`](skills/agent-templates-release/SKILL.md) | 按 agent-templates 模板规则发版：CHANGELOG 版本段与折叠、唯一版本源与辅助版本位置同步、tag 与自检 | **仅用户主动提出时使用**（如「发版」「发布 vX.Y.Z」「打 tag」），不自动触发 |
 
-`skills/` 下的 `SKILL.md` 与运行环境 `dsh-data/skills/` 保持同步。
+`skills/` 下的 `SKILL.md` 与运行环境 `dsh-data/skills/` 保持同步。每个 skill 的 `SKILL.md` frontmatter 用 `metadata.version` 标版本（SemVer）；改 skill 时递增，对比不同环境的这个值即可判断是否最新。
 
 ---
 

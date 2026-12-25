@@ -1,6 +1,8 @@
 ---
 name: astrbot-plugin-readme-cleaner
 description: '精简 AstrBot 插件 README：把原理性描述删掉，只保留功能信息（能做什么、怎么配置、怎么用），README.md 与 README_en.md（若存在）同步瘦身。适用于用户抱怨 README 太复杂、介绍一大堆原理、需要文档瘦身的场景。'
+metadata:
+  version: '0.1.0'
 ---
 
 # 用途

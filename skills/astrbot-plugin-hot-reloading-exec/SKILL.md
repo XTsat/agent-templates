@@ -1,6 +1,8 @@
 ---
 name: astrbot-plugin-hot-reloading-exec
 description: '部署 AstrBot 插件并热重载：源码经容器内进程写入挂载目录（不写宿主路径、不用 rsync），宿主侧无写权限时也能用。仅在用户主动提出时使用。'
+metadata:
+  version: '0.1.0'
 ---
 
 部署 AstrBot 插件并热重载（容器 exec 写入版）

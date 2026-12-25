@@ -33,7 +33,7 @@ templates/<项目类型>/
 
 ### 2.1 skills 目录
 
-`skills/` 存放可被 agent 运行时加载的 skill（每个子目录含一份 `SKILL.md`，与运行环境 `dsh-data/skills/` 保持同步）。**skill 仅在用户主动点名/主动提出对应任务时才加载使用，不得在普通流程中自动触发。** 新增 skill 时同步在根 `README.md` 登记。
+`skills/` 存放可被 agent 运行时加载的 skill（每个子目录含一份 `SKILL.md`，与运行环境 `dsh-data/skills/` 保持同步）。**skill 仅在用户主动点名/主动提出对应任务时才加载使用，不得在普通流程中自动触发。** 新增 skill 时同步在根 `README.md` 登记；改 skill 内容时递增其 `SKILL.md` frontmatter 的 `metadata.version`。
 
 > skill 正文由 `skill` 工具按需整体注入，**不占**上述 65,536 字节预算；但 `description` 会进入每次请求的 skill 目录，要写得能命中触发场景又不啰嗦。
 

@@ -1,6 +1,8 @@
 ---
 name: agent-templates-fork-pr
 description: '处理 agent-templates 派生项目的 fork 流程：判定跟随上游或自己维护、维护 dev/feat/pr 分支并剥掉本地规范提 PR，以及「加上游检测」「查上游」「同步上游」等上游检测操作。适用于用户要向上游提 PR、定 fork 模式或查上游更新时。'
+metadata:
+  version: '0.1.0'
 ---
 
 # 用途

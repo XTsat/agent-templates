@@ -1,6 +1,8 @@
 ---
 name: astrbot-plugin-views-preview
 description: '用 DSH 设计工作台预览/批阅 AstrBot 插件的 views 视图：用本地 mock bridge 与生成脚本在设计台看效果，避开 localhost 与直开源页的坑。适用于用户要「预览视图」「批阅 views」的场景。'
+metadata:
+  version: '0.1.0'
 ---
 
 # 用途

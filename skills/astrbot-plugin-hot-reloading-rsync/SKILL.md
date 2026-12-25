@@ -1,6 +1,8 @@
 ---
 name: astrbot-plugin-hot-reloading-rsync
 description: '热重载 AstrBot 插件：用 rsync 直接写宿主挂载目录（需要宿主侧写权限，沙箱环境需一次授权）。仅在用户主动提出时使用。'
+metadata:
+  version: '0.1.0'
 ---
 
 部署 AstrBot 插件并热重载（rsync 写宿主挂载目录版）

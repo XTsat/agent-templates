@@ -1,6 +1,8 @@
 ---
 name: agent-templates-release
 description: '按 agent-templates 模板规则发版：确认版本号与 SemVer、把 CHANGELOG 的 [Unreleased] 落成版本段（日期、astrbot 折叠）、同步唯一版本源与辅助版本位置、打 tag 并自检。仅适用于 AGENTS.md 带「来源」「模板版本」行的派生项目；适用于用户说「发版」「发布 vX.Y.Z」「打 tag」的场景。'
+metadata:
+  version: '0.1.0'
 ---
 
 # 用途

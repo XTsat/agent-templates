@@ -1,6 +1,8 @@
 ---
 name: agent-templates-update-agents
 description: '把 agent-templates 派生项目（AGENTS.md 头部有「来源」「模板版本」行，或带 agent-docs/）合并到上游最新模板：拉上游、跑 sync-check、逐节合并保留回填、展示 diff。仅适用于这类派生项目；普通项目说「更新 AGENTS」是按代码与文档的实际漂移改，不要用本 skill。'
+metadata:
+  version: '0.1.0'
 ---
 
 # 用途
