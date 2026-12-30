@@ -20,10 +20,13 @@ text|warn|上游 fork 检测|上游 fork 版本检测
 text|warn|fork 模式|fork 模式
 text|warn|PR 分支流程|PR 分支流程
 text|warn|提交时机|功能完整做完
+text|warn|功能边界|开新功能前
+text|warn|待提交清单|待提交清单
 text|warn|CHANGELOG 硬标准|CHANGELOG 硬标准
 agent-docs|blocker|CHANGELOG 细则|agent-docs/changelog.md
 agent-docs|blocker|README 细则|agent-docs/readme.md
 agent-docs|blocker|提交细则|agent-docs/commit.md
+agent-docs|blocker|提交流程细则|agent-docs/commit-flow.md
 agent-docs|warn|注释/PR 细则|agent-docs/notes.md
 agent-docs|blocker|目录/架构细则|agent-docs/structure.md
 agent-docs|blocker|代码细则|agent-docs/code.md

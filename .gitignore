@@ -5,3 +5,4 @@ build/
 *.log
 .dsh-vision-router/
 .preview/
+.pending-commits.md
